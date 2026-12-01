@@ -1,20 +1,29 @@
 package com.example.nutricom.controllers;
 
+import com.example.nutricom.dto.CambiarEstadoRequest;
 import com.example.nutricom.dto.CreateOrganizationRequest;
+import com.example.nutricom.dto.UsuarioToken;
 import com.example.nutricom.models.Organization;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.OrganizationService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/organizaciones")
 public class OrganizationController {
-    public record ApiMessage(String mensaje) {
-    }
 
     private final OrganizationService service;
 
@@ -22,41 +31,59 @@ public class OrganizationController {
         this.service = service;
     }
 
+    // Organizaciones activas: cualquier cuenta con sesión
     @GetMapping
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
     public List<Organization> listar() {
-        return service.getAll();
+        return service.listarActivas();
     }
 
-    @GetMapping("/{id}")
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
-    public ResponseEntity<?> buscar(@PathVariable int id) {
-        var organizacion = service.getById(id);
-        if (organizacion.isPresent()) {
-            return ResponseEntity.ok(organizacion.get());
-        }
-        return ResponseEntity.status(404).body(new ApiMessage("Organización no encontrada"));
-    }
-
-    @PostMapping
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
-    public ResponseEntity<Organization> crear(@RequestBody CreateOrganizationRequest request) {
-        return ResponseEntity.status(201).body(service.create(request));
+    @GetMapping("/todas")
+    @RequiereRol(Roles.ADMIN)
+    public List<Organization> listarTodas() {
+        return service.listarTodas();
     }
 
     @GetMapping("/pendientes")
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
+    @RequiereRol(Roles.ADMIN)
     public List<Organization> pendientes() {
-        return service.getPendientes();
+        return service.listarPendientes();
     }
 
     @PostMapping("/validar")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> validar() {
-        var validada = service.validarSiguiente();
-        if (validada.isPresent()) {
-            return ResponseEntity.ok(validada.get());
-        }
-        return ResponseEntity.status(404).body(new ApiMessage("No hay organizaciones pendientes"));
+    public Organization validar() {
+        return service.validarSiguiente();
+    }
+
+    @PutMapping("/{id}/estado")
+    @RequiereRol(Roles.ADMIN)
+    public Organization cambiarEstado(@PathVariable int id, @Valid @RequestBody CambiarEstadoRequest datos) {
+        return service.cambiarEstado(id, datos.estado());
+    }
+
+    @GetMapping("/mia")
+    @RequiereRol(Roles.ORGANIZACION)
+    public Organization mia(@RequestAttribute("usuario") UsuarioToken usuario) {
+        return service.buscarMia(usuario.id());
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @RequiereRol(Roles.ORGANIZACION)
+    public Organization crear(@RequestAttribute("usuario") UsuarioToken usuario,
+                              @Valid @RequestBody CreateOrganizationRequest datos) {
+        return service.crear(usuario.id(), datos);
+    }
+
+    @PutMapping("/mia")
+    @RequiereRol(Roles.ORGANIZACION)
+    public Organization actualizarMia(@RequestAttribute("usuario") UsuarioToken usuario,
+                                      @Valid @RequestBody CreateOrganizationRequest datos) {
+        return service.actualizarMia(usuario.id(), datos);
+    }
+
+    @GetMapping("/{id}")
+    public Organization buscar(@PathVariable int id) {
+        return service.buscarPorId(id);
     }
 }
