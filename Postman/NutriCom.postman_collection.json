@@ -50,7 +50,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                  "const respuesta = pm.response.json();",
+                  "pm.collectionVariables.set('token', respuesta.token);",
+                  "if (respuesta.user && respuesta.user.role === 'admin') {",
+                  "  pm.collectionVariables.set('tokenAdmin', respuesta.token);",
+                  "} else {",
+                  "  pm.collectionVariables.set('tokenAdmin', '');",
+                  "}",
+                  "if (respuesta.user && respuesta.user.role === 'organizacion') {",
+                  "  pm.collectionVariables.set('tokenOrganizacion', respuesta.token);",
+                  "} else {",
+                  "  pm.collectionVariables.set('tokenOrganizacion', '');",
+                  "}"
                 ]
               }
             }
@@ -193,12 +204,25 @@
         },
         {
           "name": "Crear usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idUsuario', pm.response.json().idUsuario);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"contrasenaHash\": \"hash-de-prueba\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\"\r\n}",
+              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"password\": \"Prueba2026\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\",\r\n  \"rol\": \"beneficiario\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -218,18 +242,50 @@
           "response": []
         },
         {
-          "name": "delete user",
+          "name": "Actualizar usuario",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"Maria\",\n  \"correo\": \"maria@example.com\",\n  \"password\": \"NuevaPrueba2026\",\n  \"telefono\": \"555-1234\",\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{Url}}/usuarios/1",
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "usuarios",
-                "1"
+                "{{idUsuario}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
               ]
             }
           },
@@ -241,7 +297,7 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenAdmin}}",
             "type": "string"
           }
         ]
@@ -1671,6 +1727,10 @@
     },
     {
       "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "idUsuario",
       "value": ""
     }
   ]

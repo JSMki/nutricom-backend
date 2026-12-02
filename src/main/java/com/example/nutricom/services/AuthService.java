@@ -48,7 +48,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email");
         }
 
-        User nuevo = usuarios.crear(nombre, correo, encoder.encode(password), rol);
+        User nuevo = usuarios.crear(nombre, correo, encoder.encode(password), null, "activo", rol);
         return UsuarioResponse.de(nuevo);
     }
 

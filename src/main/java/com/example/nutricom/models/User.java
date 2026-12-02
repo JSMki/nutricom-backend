@@ -46,6 +46,5 @@ public class User {
     public String getTelefono() { return telefono; }
     public LocalDateTime getFechaRegistro() { return fechaRegistro; }
     public String getEstado() { return estado; }
-    @JsonIgnore
     public String getRol() { return rol; }
 }

@@ -2,39 +2,114 @@ package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateUserRequest;
 import com.example.nutricom.models.User;
-import com.example.nutricom.structures.SinglyLinkedList;
+import com.example.nutricom.repositories.UsuarioRepository;
+import com.example.nutricom.security.Roles;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
 public class UserService {
-    private final SinglyLinkedList<User> usuarios = new SinglyLinkedList<>();
-    private int nextId = 1;
+    private final UsuarioRepository usuarios;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public UserService() {
-        // Datos de ejemplo obligatorios por rúbrica
-        createUser(new CreateUserRequest("ana_gomez", "ana@email.com", "hash123", "555-0001", "activo"));
-        createUser(new CreateUserRequest("org_caritas", "caritas@org.com", "hash456", "555-0002", "activo"));
-        createUser(new CreateUserRequest("super_puebla", "contacto@superpuebla.mx", "hash789", "555-0003", "activo"));
+    public UserService(UsuarioRepository usuarios) {
+        this.usuarios = usuarios;
     }
 
     public List<User> getAllUsers() {
-        return usuarios.toList();
+        return usuarios.listarTodos();
     }
 
     public Optional<User> getUserById(int id) {
-        return usuarios.find(u -> u.getIdUsuario() == id);
+        return usuarios.buscarPorId(id);
     }
 
     public User createUser(CreateUserRequest request) {
-        User newUser = new User(nextId++, request.nombreUsuario(), request.correo(), request.contrasenaHash(), request.telefono(), request.estado());
-        usuarios.insertLast(newUser);
-        return newUser;
+        String correo = normalizarCorreo(request.correo());
+        String rol = normalizarRol(request.rol(), Roles.POR_DEFECTO);
+        validarCorreoDisponible(correo);
+        validarRol(rol);
+
+        try {
+            return usuarios.crear(
+                    request.nombreUsuario().trim(),
+                    correo,
+                    encoder.encode(request.password()),
+                    request.telefono(),
+                    request.estado().trim().toLowerCase(Locale.ROOT),
+                    rol);
+        } catch (DuplicateKeyException e) {
+            throw correoDuplicado(e);
+        }
+    }
+
+    public User updateUser(int id, CreateUserRequest request) {
+        if (usuarios.buscarPorId(id).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
+        }
+
+        String correo = normalizarCorreo(request.correo());
+        validarCorreoDisponibleParaOtro(correo, id);
+        User usuarioActual = usuarios.buscarPorId(id).orElseThrow();
+        String rol = normalizarRol(request.rol(), usuarioActual.getRol());
+        validarRol(rol);
+
+        try {
+            usuarios.actualizar(id, request.nombreUsuario().trim(), correo, encoder.encode(request.password()),
+                    request.telefono(), request.estado().trim().toLowerCase(Locale.ROOT), rol);
+        } catch (DuplicateKeyException e) {
+            throw correoDuplicado(e);
+        }
+        return usuarios.buscarPorId(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
 
     public boolean deleteUser(int id) {
-        return usuarios.removeIf(u -> u.getIdUsuario() == id);
+        try {
+            return usuarios.eliminar(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se puede eliminar el usuario porque tiene registros relacionados", e);
+        }
+    }
+
+    private String normalizarCorreo(String correo) {
+        return correo.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String normalizarRol(String rol, String rolPredeterminado) {
+        return rol == null || rol.isBlank()
+                ? rolPredeterminado
+                : rol.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void validarCorreoDisponible(String correo) {
+        if (usuarios.existeCorreo(correo)) {
+            throw correoDuplicado(null);
+        }
+    }
+
+    private void validarCorreoDisponibleParaOtro(String correo, int idUsuario) {
+        if (usuarios.existeCorreoDeOtroUsuario(correo, idUsuario)) {
+            throw correoDuplicado(null);
+        }
+    }
+
+    private void validarRol(String rol) {
+        if (!usuarios.existeRol(rol)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol " + rol + " no existe o está inactivo");
+        }
+    }
+
+    private ResponseStatusException correoDuplicado(Exception causa) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email", causa);
     }
 }
