@@ -3,7 +3,7 @@
 
 Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Los módulos implementados guardan sus datos **en memoria** usando estructuras de datos propias. La conexión configurada es a una base de datos **PostgreSQL alojada en Neon** y se utiliza para comprobar conectividad; los registros de los módulos no se guardan en la base de datos.
+Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios y organizaciones se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
 
 ## Integrantes
 
@@ -32,9 +32,10 @@ DB_USER=<usuario-de-neon>
 DB_PASSWORD=<contraseña-de-neon>
 JWT_SECRET=escribe-una-clave-larga-de-al-menos-32-caracteres
 FRONTEND_URL=
+CORS_ORIGENES=http://localhost:*
 ```
 
-`FRONTEND_URL` es opcional. El archivo `.env` está ignorado por Git; no subas credenciales reales al repositorio. No necesitas instalar PostgreSQL localmente si utilizas la instancia de Neon.
+`CORS_ORIGENES` indica qué sitios frontend pueden llamar a la API desde el navegador. Para desplegar el backend en Render, agrega esta variable en **Render → servicio backend → Environment** con el origen público de tu frontend, por ejemplo `https://mi-frontend.onrender.com` (sin ruta ni `/` al final). Puedes separar varios orígenes con comas. Si solo configuras el sitio publicado, `localhost` dejará de estar permitido en ese despliegue. `FRONTEND_URL` es una variable aparte y no configura CORS. El archivo `.env` está ignorado por Git; no subas credenciales reales al repositorio. No necesitas instalar PostgreSQL localmente si utilizas la instancia de Neon.
 
 ## Cómo ejecutar
 

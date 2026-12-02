@@ -1711,11 +1711,11 @@
   "variable": [
     {
       "key": "Url",
-      "value": "http://localhost:8080/api"
+      "value": "https://nutricom-backend.onrender.com/api"
     },
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://nutricom-backend.onrender.com"
     },
     {
       "key": "token",
