@@ -90,6 +90,18 @@ public class SinglyLinkedList<T> {
         return false;
     }
 
+    public boolean replaceIf(Predicate<T> condition, T replacement) {
+        Node<T> current = head;
+        while (current != null) {
+            if (condition.test(current.getData())) {
+                current.setData(replacement);
+                return true;
+            }
+            current = current.getNext();
+        }
+        return false;
+    }
+
     // NUEVO MÉTODO PARA SPRING: Buscar un registro por condición
     public Optional<T> find(Predicate<T> condition) {
         Node<T> current = head;

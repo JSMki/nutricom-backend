@@ -8,10 +8,10 @@ public record UsuarioResponse(int id, String name, String email, String role, Li
 
     public static UsuarioResponse de(User usuario) {
         return new UsuarioResponse(
-                usuario.getIdUsuario(),
-                usuario.getNombreUsuario(),
-                usuario.getCorreo(),
-                usuario.getRol(),
-                List.of(usuario.getRol()));
+                usuario.idUsuario(),
+                usuario.nombreUsuario(),
+                usuario.correo(),
+                usuario.rol(),
+                List.of(usuario.rol()));
     }
 }

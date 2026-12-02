@@ -3,7 +3,7 @@
 
 Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Los módulos implementados guardan sus datos **en memoria** usando estructuras de datos propias. La conexión configurada es a una base de datos **PostgreSQL alojada en Neon** y se utiliza para comprobar conectividad; los registros de los módulos no se guardan en la base de datos.
+Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios y organizaciones se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
 
 ## Integrantes
 
@@ -32,9 +32,10 @@ DB_USER=<usuario-de-neon>
 DB_PASSWORD=<contraseña-de-neon>
 JWT_SECRET=escribe-una-clave-larga-de-al-menos-32-caracteres
 FRONTEND_URL=
+CORS_ORIGENES=http://localhost:*
 ```
 
-`FRONTEND_URL` es opcional. El archivo `.env` está ignorado por Git; no subas credenciales reales al repositorio. No necesitas instalar PostgreSQL localmente si utilizas la instancia de Neon.
+`CORS_ORIGENES` indica qué sitios frontend pueden llamar a la API desde el navegador. Para desplegar el backend en Render, agrega esta variable en **Render → servicio backend → Environment** con el origen público de tu frontend, por ejemplo `https://mi-frontend.onrender.com` (sin ruta ni `/` al final). Puedes separar varios orígenes con comas. Si solo configuras el sitio publicado, `localhost` dejará de estar permitido en ese despliegue. `FRONTEND_URL` es una variable aparte y no configura CORS. El archivo `.env` está ignorado por Git; no subas credenciales reales al repositorio. No necesitas instalar PostgreSQL localmente si utilizas la instancia de Neon.
 
 ## Cómo ejecutar
 
@@ -84,7 +85,10 @@ El repositorio incluye la colección lista para importar en `postman/NutriCom.po
 | `GET` | `/api/usuarios` | — | `200` con la lista |
 | `GET` | `/api/usuarios/{id}` | — | `200` con el usuario o `404` si no existe |
 | `POST` | `/api/usuarios` | JSON de creación | `201` con el usuario creado |
+| `PUT` | `/api/usuarios/{id}` | JSON con los datos actualizados | `200` con el usuario o `404` si no existe |
 | `DELETE` | `/api/usuarios/{id}` | — | `200` con mensaje o `404` si no existe |
+
+Estas rutas requieren un token de administrador. Los usuarios se leen y guardan en PostgreSQL; al crearlos se asigna `beneficiario` por defecto o se puede indicar `rol` (`beneficiario`, `comercio`, `organizacion` o `admin`). El rol debe existir y estar activo en `roles`. El correo se guarda en minúsculas y debe ser único. Si un usuario tiene registros relacionados, la base impide borrarlo y la API responde `409`.
 
 Ejemplo para `POST /api/usuarios`:
 
@@ -92,13 +96,20 @@ Ejemplo para `POST /api/usuarios`:
 {
   "nombreUsuario": "maria",
   "correo": "maria@example.com",
-  "contrasenaHash": "hash-de-prueba",
+  "password": "Prueba2026",
   "telefono": "555-1234",
-  "estado": "activo"
+  "estado": "activo",
+  "rol": "beneficiario"
 }
 ```
 
+El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
+
 ### Organizaciones — `/api/organizaciones`
+
+El usuario es la cuenta común de autenticación (`usuarios`), y `roles` indica sus permisos. Organización es un perfil adicional en `organizaciones`, vinculado a esa cuenta con `id_usuario`; no es otra cuenta. `GET /api/organizaciones` pasa por `OrganizationService.listarActivas()` y `OrganizationRepository.listarPorEstado("activo")`, que ejecuta un `SELECT` en SQL. Para `/api/organizaciones/mia`, se toma el id del usuario desde el token y se busca su perfil por `id_usuario`. El flujo de usuarios es similar: controlador → `UserService` → `UsuarioRepository` → SQL de `usuarios` unido a `roles`.
+
+El rol `comercio` también existe, pero el perfil y los datos del comercio todavía se guardan en memoria; tampoco hay una tabla de perfil para beneficiarios, y las solicitudes no se vinculan a la cuenta que las creó. Así, por ahora solo organización tiene perfil persistente vinculado a su usuario. Esto no reemplaza ni duplica el trabajo de organizaciones que ya está conectado a SQL.
 
 | Método | Ruta | Body | Respuesta |
 |---|---|---|---|
@@ -251,7 +262,7 @@ Ejemplo para `POST /api/foods` o `PUT /api/foods/{id}`:
 4. Vuelve a ejecutar `GET /api/commerces/1/donations`: la nueva donación aparece en la lista.
    **Datos en memoria**
 
-Los servicios cargan registros de ejemplo al iniciar. Los datos creados, modificados, atendidos o eliminados en una ejecución no se conservan al reiniciar la aplicación.
+Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados, atendidos o eliminados no se conservan al reiniciar la aplicación. Usuarios y organizaciones se guardan en PostgreSQL y sí persisten.
 
 ## Estructuras de datos
 
@@ -259,7 +270,7 @@ Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/
 
 | Estructura | Uso |
 |---|---|
-| `SinglyLinkedList` | Usuarios, organizaciones activas, alimentos, donaciones, comercios e historial de solicitudes |
+| `SinglyLinkedList` | Alimentos, donaciones, comercios e historial de solicitudes |
 | `Queue` | Solicitudes pendientes y organizaciones que esperan validación |
 
 ## Estructura del proyecto
@@ -267,7 +278,8 @@ Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/
 ```text
 src/main/java/com/example/nutricom/
 ├── controllers/   # endpoints REST
-├── services/      # lógica de negocio y datos en memoria
+├── services/      # lógica de negocio
+├── repositories/  # consultas SQL para usuarios y organizaciones
 ├── models/        # modelos del sistema
 ├── dto/           # datos recibidos en los bodies JSON
 └── structures/    # Node, SinglyLinkedList y Queue

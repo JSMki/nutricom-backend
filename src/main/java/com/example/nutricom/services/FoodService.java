@@ -25,7 +25,7 @@ public class FoodService {
     }
 
     public Optional<Food> buscarPorId(int id) {
-        return foods.find(f -> f.getIdAlimento() == id);
+        return foods.find(f -> f.idAlimento() == id);
     }
 
     public Food crear(CreateFoodRequest request) {
@@ -45,22 +45,26 @@ public class FoodService {
 
     public Optional<Food> actualizar(int id, CreateFoodRequest request) {
         Optional<Food> encontrado = buscarPorId(id);
-        encontrado.ifPresent(f -> {
-            f.setNombreAlimento(request.nombreAlimento());
-            f.setDescripcion(request.descripcion());
-            f.setUnidadMedida(request.unidadMedida());
-            f.setCaloriasPorPorcion(request.caloriasPorPorcion());
-            f.setProteinas(request.proteinas());
-            f.setCarbohidratos(request.carbohidratos());
-            f.setGrasas(request.grasas());
-            if (request.estado() != null && !request.estado().isBlank()) {
-                f.setEstado(request.estado());
-            }
-        });
-        return encontrado;
+        if (encontrado.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Food actual = encontrado.get();
+        Food actualizado = new Food(
+                actual.idAlimento(),
+                request.nombreAlimento(),
+                request.descripcion(),
+                request.unidadMedida(),
+                request.caloriasPorPorcion(),
+                request.proteinas(),
+                request.carbohidratos(),
+                request.grasas(),
+                request.estado() == null || request.estado().isBlank() ? actual.estado() : request.estado());
+        foods.replaceIf(f -> f.idAlimento() == id, actualizado);
+        return Optional.of(actualizado);
     }
 
     public boolean eliminar(int id) {
-        return foods.removeIf(f -> f.getIdAlimento() == id);
+        return foods.removeIf(f -> f.idAlimento() == id);
     }
 }
