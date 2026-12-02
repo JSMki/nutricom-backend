@@ -2,60 +2,89 @@ package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateOrganizationRequest;
 import com.example.nutricom.models.Organization;
+import com.example.nutricom.repositories.OrganizationRepository;
 import com.example.nutricom.structures.Queue;
-import com.example.nutricom.structures.SinglyLinkedList;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OrganizationService {
-    private final SinglyLinkedList<Organization> activas = new SinglyLinkedList<>();
-    private final Queue<Organization> pendientes = new Queue<>();
-    private int nextId = 1;
 
-    public OrganizationService() {
-        activas.insertLast(new Organization(nextId++, "Banco de Alimentos Esperanza", "Banco de alimentos",
-                "Laura Méndez", "2221112233", "contacto@esperanza.org", "Reforma", "120", "activa", 1, 2));
-        activas.insertLast(new Organization(nextId++, "Centro Comunitario Hortensia", "Centro comunitario",
-                "Pedro Ruiz", "2224445566", "hortensia@centro.org", "5 de Mayo", "45", "activa", 2, 2));
-        activas.insertLast(new Organization(nextId++, "Asociación Manos Solidarias", "Asociación civil",
-                "Sofía Torres", "2227778899", "manos@solidarias.org", "Juárez", "300", "activa", 3, 2));
+    private static final String PENDIENTE = "pendiente";
+    private static final String ACTIVO = "activo";
 
-        // 2 en espera de validación, para que la cola no arranque vacía
-        pendientes.enqueue(new Organization(nextId++, "Comedor San José", "Comedor comunitario",
-                "Raúl Pérez", "2223334455", "comedor@sanjose.org", "Hidalgo", "18", "pendiente", 4, 2));
-        pendientes.enqueue(new Organization(nextId++, "Red Vecinal Norte", "Asociación civil",
-                "Elena Cruz", "2226667788", "red@vecinalnorte.org", "Morelos", "77", "pendiente", 5, 2));
+    private final OrganizationRepository repository;
+
+    public OrganizationService(OrganizationRepository repository) {
+        this.repository = repository;
     }
 
-    public List<Organization> getAll() {
-        return activas.toList();
+    public List<Organization> listarActivas() {
+        return repository.listarPorEstado(ACTIVO);
     }
 
-    public Optional<Organization> getById(int id) {
-        return activas.find(o -> o.getIdOrganizacion() == id);
+    public List<Organization> listarTodas() {
+        return repository.listarTodas();
     }
 
-    public Organization create(CreateOrganizationRequest request) {
-        Organization nueva = new Organization(nextId++, request.nombreOrg(), request.tipoOrg(),
-                request.responsable(), request.telefonoOrg(), request.correoOrg(), request.calleOrg(),
-                request.numeroOrg(), "pendiente", request.idColonia(), request.idUsuario());
-        pendientes.enqueue(nueva);
-        return nueva;
+    public Organization buscarPorId(int id) {
+        return repository.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "La organización " + id + " no existe"));
     }
 
-    public List<Organization> getPendientes() {
-        return pendientes.toList();
+    // La organización de la cuenta que inició sesión
+    public Organization buscarMia(int idUsuario) {
+        return repository.buscarPorUsuario(idUsuario)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Tu cuenta no tiene una organización registrada"));
     }
 
-    public Optional<Organization> validarSiguiente() {
-        Optional<Organization> siguiente = pendientes.dequeue();
-        siguiente.ifPresent(org -> {
-            org.setEstatusOrg("activa");
-            activas.insertLast(org);
-        });
-        return siguiente;
+    public Organization crear(int idUsuario, CreateOrganizationRequest datos) {
+        if (repository.buscarPorUsuario(idUsuario).isPresent()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Tu cuenta ya tiene una organización registrada");
+        }
+        return repository.crear(idUsuario, datos);
+    }
+
+    public Organization actualizarMia(int idUsuario, CreateOrganizationRequest datos) {
+        Organization mia = buscarMia(idUsuario);
+        repository.actualizar(mia.idOrganizacion(), datos);
+        return buscarPorId(mia.idOrganizacion());
+    }
+
+    // ---- Validación con la cola (FIFO) ----
+    // La base guarda los datos; la cola decide el orden en que se atienden.
+    private Queue<Organization> colaDePendientes() {
+        Queue<Organization> cola = new Queue<>();
+        repository.listarPorEstado(PENDIENTE).forEach(cola::enqueue);
+        return cola;
+    }
+
+    public List<Organization> listarPendientes() {
+        return colaDePendientes().toList();
+    }
+
+    public Organization validarSiguiente() {
+        Organization siguiente = colaDePendientes().dequeue()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No hay organizaciones pendientes"));
+        repository.cambiarEstado(siguiente.idOrganizacion(), ACTIVO);
+        return buscarPorId(siguiente.idOrganizacion());
+    }
+
+    // Aprobar o rechazar una organización en particular
+    public Organization cambiarEstado(int id, String nuevoEstado) {
+        Organization organizacion = buscarPorId(id);
+        if (!PENDIENTE.equals(organizacion.estado())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Solo se pueden validar organizaciones pendientes");
+        }
+        repository.cambiarEstado(id, nuevoEstado);
+        return buscarPorId(id);
     }
 }

@@ -50,7 +50,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                  "const respuesta = pm.response.json();",
+                  "pm.collectionVariables.set('token', respuesta.token);",
+                  "if (respuesta.user && respuesta.user.role === 'admin') {",
+                  "  pm.collectionVariables.set('tokenAdmin', respuesta.token);",
+                  "} else {",
+                  "  pm.collectionVariables.set('tokenAdmin', '');",
+                  "}",
+                  "if (respuesta.user && respuesta.user.role === 'organizacion') {",
+                  "  pm.collectionVariables.set('tokenOrganizacion', respuesta.token);",
+                  "} else {",
+                  "  pm.collectionVariables.set('tokenOrganizacion', '');",
+                  "}"
                 ]
               }
             }
@@ -193,12 +204,25 @@
         },
         {
           "name": "Crear usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idUsuario', pm.response.json().idUsuario);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"contrasenaHash\": \"hash-de-prueba\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\"\r\n}",
+              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"password\": \"Prueba2026\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\",\r\n  \"rol\": \"beneficiario\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -218,18 +242,50 @@
           "response": []
         },
         {
-          "name": "delete user",
+          "name": "Actualizar usuario",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"Maria\",\n  \"correo\": \"maria@example.com\",\n  \"password\": \"NuevaPrueba2026\",\n  \"telefono\": \"555-1234\",\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{Url}}/usuarios/1",
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "usuarios",
-                "1"
+                "{{idUsuario}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
               ]
             }
           },
@@ -241,7 +297,7 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenAdmin}}",
             "type": "string"
           }
         ]
@@ -408,78 +464,161 @@
       "name": "Organization",
       "item": [
         {
-          "name": "lista organizaciones activas",
+          "name": "0. registrar cuenta de organización (una sola vez)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laura Méndez\",\n  \"email\": \"laura.mendez@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"organizacion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{Url}}/organizaciones",
+              "raw": "{{baseUrl}}/api/auth/registro",
               "host": [
-                "{{Url}}"
+                "{{baseUrl}}"
               ],
               "path": [
-                "organizaciones"
+                "api",
+                "auth",
+                "registro"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "buscar organización",
+          "name": "1. login organización (guarda tokenOrganizacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenOrganizacion', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"laura.mendez@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{Url}}/organizaciones/2",
+              "raw": "{{baseUrl}}/api/auth/login",
               "host": [
-                "{{Url}}"
+                "{{baseUrl}}"
               ],
               "path": [
-                "organizaciones",
-                "2"
+                "api",
+                "auth",
+                "login"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "buscar organización inexistente (404)",
+          "name": "2. login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{Url}}/organizaciones/99",
+              "raw": "{{baseUrl}}/api/auth/login",
               "host": [
-                "{{Url}}"
+                "{{baseUrl}}"
               ],
               "path": [
-                "organizaciones",
-                "99"
+                "api",
+                "auth",
+                "login"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "lista organizaciones pendientes (cola)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{Url}}/organizaciones/pendientes",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "organizaciones",
-                "pendientes"
-              ]
+          "name": "crear mi organización (entra pendiente a la cola)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 creada', () => pm.response.to.have.status(201));"
+                ]
+              }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "registrar organización (entra a la cola)",
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -499,7 +638,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombreOrg\": \"Despensa Solidaria\",\n  \"tipoOrg\": \"Asociación civil\",\n  \"responsable\": \"Ana Gómez\",\n  \"telefonoOrg\": \"2229990011\",\n  \"correoOrg\": \"despensa@solidaria.org\",\n  \"calleOrg\": \"Allende\",\n  \"numeroOrg\": \"9\",\n  \"idColonia\": 1,\n  \"idUsuario\": 2\n}",
+              "raw": "{\n  \"nombreOrganizacion\": \"Banco de Alimentos Esperanza\",\n  \"tipoOrganizacion\": \"Banco de alimentos\",\n  \"responsable\": \"Laura Méndez\",\n  \"direccion\": \"Reforma 710, Centro\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -510,7 +649,367 @@
           "response": []
         },
         {
-          "name": "validar siguiente organización (sale de la cola)",
+          "name": "crear mi organización otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya tiene organización', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"Banco de Alimentos Esperanza\",\n  \"tipoOrganizacion\": \"Banco de alimentos\",\n  \"responsable\": \"Laura Méndez\",\n  \"direccion\": \"Reforma 710, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear organización sin nombre (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 datos inválidos', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"\",\n  \"tipoOrganizacion\": \"Comedor\",\n  \"responsable\": \"X\",\n  \"direccion\": \"Y\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver mi organización",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 mi organización', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/mia",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "mia"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "actualizar mi organización",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 actualizada', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones/mia",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "mia"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"Banco de Alimentos Esperanza\",\n  \"tipoOrganizacion\": \"Banco de alimentos\",\n  \"responsable\": \"Laura Méndez Ruiz\",\n  \"direccion\": \"Reforma 712, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista organizaciones activas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 lista', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar organización por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 encontrada', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/1",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar organización inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/9999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "9999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pendientes sin ser admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 sin permiso', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/pendientes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "pendientes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista organizaciones pendientes (cola, admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 cola', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/pendientes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "pendientes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista todas las organizaciones (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 todas', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/todas",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "todas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "validar siguiente de la cola (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 validada o 404 cola vacía', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -523,6 +1022,155 @@
                 "organizaciones",
                 "validar"
               ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rechazar organización por id (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 rechazada o 400 ya no estaba pendiente', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones/1/estado",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"rechazado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "cambiar a un estado inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 estado inválido', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones/1/estado",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"aprobada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista organizaciones sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "response": []
@@ -533,11 +1181,12 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenOrganizacion}}",
             "type": "string"
           }
         ]
-      }
+      },
+      "description": "Módulo de organizaciones conectado a Neon. Orden sugerido: 0 (solo la primera vez), 1 y 2 para guardar los tokens, y luego las demás de arriba hacia abajo. Por defecto usa tokenOrganizacion; las de admin usan tokenAdmin."
     },
     {
       "name": "Food",
@@ -1062,14 +1711,26 @@
   "variable": [
     {
       "key": "Url",
-      "value": "http://localhost:8080/api"
+      "value": "https://nutricom-backend.onrender.com/api"
     },
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://nutricom-backend.onrender.com"
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenOrganizacion",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "idUsuario",
       "value": ""
     }
   ]

@@ -33,9 +33,9 @@ public class JwtService {
     public String crearToken(User usuario) {
         Instant ahora = Instant.now();
         return JWT.create()
-                .withSubject(String.valueOf(usuario.getIdUsuario()))
-                .withClaim("name", usuario.getNombreUsuario())
-                .withClaim("role", usuario.getRol())
+                .withSubject(String.valueOf(usuario.idUsuario()))
+                .withClaim("name", usuario.nombreUsuario())
+                .withClaim("role", usuario.rol())
                 .withIssuedAt(ahora)
                 .withExpiresAt(ahora.plus(horasDeVida, ChronoUnit.HOURS))
                 .sign(algoritmo);

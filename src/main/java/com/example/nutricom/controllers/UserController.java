@@ -5,6 +5,7 @@ import com.example.nutricom.models.User;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,17 +32,21 @@ public class UserController {
     @GetMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
     public ResponseEntity<?> buscar(@PathVariable int id) {
-        var usuario = service.getUserById(id);
-        if (usuario.isPresent()) {
-            return ResponseEntity.ok(usuario.get());
-        }
-        return ResponseEntity.status(404).body(new ApiMessage("Usuario no encontrado"));
+        return service.getUserById(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(404).body(new ApiMessage("Usuario no encontrado")));
     }
 
     @PostMapping
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<User> crear(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<User> crear(@Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(201).body(service.createUser(request));
+    }
+
+    @PutMapping("/{id}")
+    @RequiereRol(Roles.ADMIN)
+    public ResponseEntity<User> actualizar(@PathVariable int id, @Valid @RequestBody CreateUserRequest request) {
+        return ResponseEntity.ok(service.updateUser(id, request));
     }
 
     @DeleteMapping("/{id}")

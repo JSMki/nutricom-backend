@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -33,6 +34,10 @@ public class UsuarioRepository {
         this.jdbc = jdbc;
     }
 
+    public List<User> listarTodos() {
+        return jdbc.query(SELECT + " ORDER BY u.id_usuario", MAPPER);
+    }
+
     public Optional<User> buscarPorId(int id) {
         return jdbc.query(SELECT + " WHERE u.id_usuario = ?", MAPPER, id).stream().findFirst();
     }
@@ -48,18 +53,40 @@ public class UsuarioRepository {
         return jdbc.queryForObject(sql, Integer.class, correo) > 0;
     }
 
+    public boolean existeCorreoDeOtroUsuario(String correo, int idUsuario) {
+        String sql = "SELECT COUNT(*) FROM usuarios WHERE LOWER(correo) = LOWER(?) AND id_usuario <> ?";
+        return jdbc.queryForObject(sql, Integer.class, correo, idUsuario) > 0;
+    }
+
     public boolean existeRol(String rol) {
         String sql = "SELECT COUNT(*) FROM roles WHERE nombre_rol = ? AND estado = 'activo'";
         return jdbc.queryForObject(sql, Integer.class, rol) > 0;
     }
 
-    public User crear(String nombre, String correo, String contrasenaHash, String rol) {
+    public User crear(String nombre, String correo, String contrasenaHash, String telefono, String estado, String rol) {
         String sql = """
-                INSERT INTO usuarios (nombre_usuario, correo, contrasena_hash, id_rol)
-                VALUES (?, ?, ?, (SELECT id_rol FROM roles WHERE nombre_rol = ?))
+                INSERT INTO usuarios (nombre_usuario, correo, contrasena_hash, telefono, estado, id_rol)
+                VALUES (?, ?, ?, ?, ?, (SELECT id_rol FROM roles WHERE nombre_rol = ?))
                 RETURNING id_usuario
                 """;
-        Integer id = jdbc.queryForObject(sql, Integer.class, nombre, correo, contrasenaHash, rol);
+        Integer id = jdbc.queryForObject(sql, Integer.class, nombre, correo, contrasenaHash,
+                telefono, estado, rol);
         return buscarPorId(id).orElseThrow();
     }
+
+    public boolean actualizar(int id, String nombre, String correo, String contrasenaHash,
+                              String telefono, String estado, String rol) {
+        String sql = """
+                UPDATE usuarios
+                SET nombre_usuario = ?, correo = ?, contrasena_hash = ?, telefono = ?, estado = ?,
+                    id_rol = (SELECT id_rol FROM roles WHERE nombre_rol = ?)
+                WHERE id_usuario = ?
+                """;
+        return jdbc.update(sql, nombre, correo, contrasenaHash, telefono, estado, rol, id) > 0;
+    }
+
+    public boolean eliminar(int id) {
+        return jdbc.update("DELETE FROM usuarios WHERE id_usuario = ?", id) > 0;
+    }
+
 }
