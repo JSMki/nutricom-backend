@@ -57,17 +57,17 @@ public class AuthService {
         String password = request.password();
 
         User usuario = usuarios.buscarPorCorreo(correo)
-                .filter(u -> encoder.matches(password, u.getContrasenaHash()))
+                .filter(u -> encoder.matches(password, u.contrasenaHash()))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "Email o password incorrectos"));
 
-        if (!usuario.getEstado().equalsIgnoreCase("activo")) {
+        if (!usuario.estado().equalsIgnoreCase("activo")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "La cuenta está inactiva");
         }
 
         String rolPedido = request.role();
         if (rolPedido != null && !rolPedido.isBlank()
-                && !rolPedido.trim().equalsIgnoreCase(usuario.getRol())) {
+                && !rolPedido.trim().equalsIgnoreCase(usuario.rol())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN, "Esta cuenta no tiene el rol " + rolPedido.trim());
         }

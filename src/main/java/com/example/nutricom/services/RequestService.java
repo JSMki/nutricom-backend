@@ -35,12 +35,12 @@ public class RequestService {
 
     public Optional<Request> findById(int id) {
         Optional<Request> inQueue = pending.toList().stream()
-                .filter(r -> r.getIdSolicitud() == id)
+                .filter(r -> r.idSolicitud() == id)
                 .findFirst();
         if (inQueue.isPresent()) {
             return inQueue;
         }
-        return served.find(r -> r.getIdSolicitud() == id);
+        return served.find(r -> r.idSolicitud() == id);
     }
 
     public Request create(CreateRequestRequest dto) {
@@ -58,28 +58,37 @@ public class RequestService {
     // Serves the request that has been waiting the longest
     public Optional<Request> serveNext() {
         Optional<Request> next = pending.dequeue();
-        next.ifPresent(r -> {
-            r.setEstado("atendida");
-            served.insertLast(r);
+        return next.map(r -> {
+            Request atendida = new Request(r.idSolicitud(), r.fechaSolicitud(), r.motivo(),
+                    r.numeroIntegrantes(), r.prioridad(), "atendida");
+            served.insertLast(atendida);
+            return atendida;
         });
-        return next;
     }
 
     // Updates the data of an existing request (pending or served)
     public Optional<Request> update(int id, CreateRequestRequest dto) {
         Optional<Request> found = findById(id);
-        found.ifPresent(r -> {
-            if (dto.fechaSolicitud() != null) r.setFechaSolicitud(dto.fechaSolicitud());
-            r.setMotivo(dto.motivo());
-            r.setNumeroIntegrantes(dto.numeroIntegrantes());
-            if (dto.prioridad() != null && !dto.prioridad().isBlank()) r.setPrioridad(dto.prioridad());
-        });
-        return found;
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Request actual = found.get();
+        Request actualizado = new Request(
+                actual.idSolicitud(),
+                dto.fechaSolicitud() == null ? actual.fechaSolicitud() : dto.fechaSolicitud(),
+                dto.motivo(),
+                dto.numeroIntegrantes(),
+                dto.prioridad() == null || dto.prioridad().isBlank() ? actual.prioridad() : dto.prioridad(),
+                actual.estado());
+        boolean reemplazado = pending.replaceIf(r -> r.idSolicitud() == id, actualizado)
+                || served.replaceIf(r -> r.idSolicitud() == id, actualizado);
+        return reemplazado ? Optional.of(actualizado) : Optional.empty();
     }
 
     // Removes the request from the queue or from the history
     public boolean delete(int id) {
-        return pending.removeIf(r -> r.getIdSolicitud() == id)
-                || served.removeIf(r -> r.getIdSolicitud() == id);
+        return pending.removeIf(r -> r.idSolicitud() == id)
+                || served.removeIf(r -> r.idSolicitud() == id);
     }
 }

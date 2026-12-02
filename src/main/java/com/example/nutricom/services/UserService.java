@@ -59,7 +59,7 @@ public class UserService {
         String correo = normalizarCorreo(request.correo());
         validarCorreoDisponibleParaOtro(correo, id);
         User usuarioActual = usuarios.buscarPorId(id).orElseThrow();
-        String rol = normalizarRol(request.rol(), usuarioActual.getRol());
+        String rol = normalizarRol(request.rol(), usuarioActual.rol());
         validarRol(rol);
 
         try {
