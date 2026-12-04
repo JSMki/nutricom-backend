@@ -2,69 +2,92 @@ package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateFoodRequest;
 import com.example.nutricom.models.Food;
-import com.example.nutricom.structures.SinglyLinkedList;
+import com.example.nutricom.models.Unit;
+import com.example.nutricom.repositories.CategoryRepository;
+import com.example.nutricom.repositories.FoodRepository;
+import com.example.nutricom.repositories.UnitRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class FoodService {
 
-    private final SinglyLinkedList<Food> foods = new SinglyLinkedList<>();
-    private int siguienteId = 1;
+    private static final String ACTIVO = "activo";
 
-    public FoodService() {
-        crear(new CreateFoodRequest("Manzana", "Fruta fresca", "pieza", 95, 0.5, 25, 0.3, "activo"));
-        crear(new CreateFoodRequest("Frijol negro", "Legumbre cocida", "taza", 227, 15, 41, 1, "activo"));
-        crear(new CreateFoodRequest("Leche entera", "Lácteo pasteurizado", "litro", 150, 8, 12, 8, "activo"));
+    private final FoodRepository repository;
+    private final CategoryRepository categories;
+    private final UnitRepository units;
+
+    public FoodService(FoodRepository repository, CategoryRepository categories, UnitRepository units) {
+        this.repository = repository;
+        this.categories = categories;
+        this.units = units;
     }
 
-    public List<Food> listar() {
-        return foods.toList();
-    }
-
-    public Optional<Food> buscarPorId(int id) {
-        return foods.find(f -> f.idAlimento() == id);
-    }
-
-    public Food crear(CreateFoodRequest request) {
-        Food nuevo = new Food(
-                siguienteId++,
-                request.nombreAlimento(),
-                request.descripcion(),
-                request.unidadMedida(),
-                request.caloriasPorPorcion(),
-                request.proteinas(),
-                request.carbohidratos(),
-                request.grasas(),
-                request.estado() == null || request.estado().isBlank() ? "activo" : request.estado());
-        foods.insertLast(nuevo);
-        return nuevo;
-    }
-
-    public Optional<Food> actualizar(int id, CreateFoodRequest request) {
-        Optional<Food> encontrado = buscarPorId(id);
-        if (encontrado.isEmpty()) {
-            return Optional.empty();
+    // Con ?idCategoria= filtra por categoría; con ?estado= por estado
+    public List<Food> findAll(String estado, Integer idCategoria) {
+        if (idCategoria != null) {
+            if (categories.buscarPorId(idCategoria).isEmpty()) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "La categoría " + idCategoria + " no existe");
+            }
+            return repository.listarPorCategoria(idCategoria);
         }
-
-        Food actual = encontrado.get();
-        Food actualizado = new Food(
-                actual.idAlimento(),
-                request.nombreAlimento(),
-                request.descripcion(),
-                request.unidadMedida(),
-                request.caloriasPorPorcion(),
-                request.proteinas(),
-                request.carbohidratos(),
-                request.grasas(),
-                request.estado() == null || request.estado().isBlank() ? actual.estado() : request.estado());
-        foods.replaceIf(f -> f.idAlimento() == id, actualizado);
-        return Optional.of(actualizado);
+        if (estado == null || estado.isBlank()) {
+            return repository.listarTodos();
+        }
+        return repository.listarPorEstado(estado);
     }
 
-    public boolean eliminar(int id) {
-        return foods.removeIf(f -> f.idAlimento() == id);
+    public Food findById(int id) {
+        return repository.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "El alimento " + id + " no existe"));
+    }
+
+    public Food create(CreateFoodRequest datos) {
+        validarCatalogos(datos);
+        String estado = datos.estado() == null ? ACTIVO : datos.estado();
+        return repository.crear(datos, estado);
+    }
+
+    public Food update(int id, CreateFoodRequest datos) {
+        Food actual = findById(id);
+        validarCatalogos(datos);
+        // Si no mandan estado, se queda el que tenía
+        String estado = datos.estado() == null ? actual.estado() : datos.estado();
+        repository.actualizar(id, datos, estado);
+        return findById(id);
+    }
+
+    public void delete(int id) {
+        findById(id); // 404 si no existe
+        try {
+            repository.eliminar(id);
+        } catch (DataIntegrityViolationException e) {
+            // Llave foránea: el alimento ya está en donaciones, recetas, inventarios o solicitudes
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se puede eliminar un alimento que ya se usa; puedes marcarlo como inactivo");
+        }
+    }
+
+    public List<Unit> findUnits() {
+        return units.listarTodas();
+    }
+
+    // La categoría y la unidad vienen en el body, así que si no existen es un 400
+    private void validarCatalogos(CreateFoodRequest datos) {
+        if (categories.buscarPorId(datos.idCategoria()).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La categoría " + datos.idCategoria() + " no existe");
+        }
+        if (units.buscarPorId(datos.idUnidad()).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La unidad de medida " + datos.idUnidad() + " no existe");
+        }
     }
 }
