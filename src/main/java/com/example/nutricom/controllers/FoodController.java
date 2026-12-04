@@ -1,15 +1,25 @@
 package com.example.nutricom.controllers;
 
 import com.example.nutricom.dto.CreateFoodRequest;
+import com.example.nutricom.dto.Mensaje;
 import com.example.nutricom.models.Food;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.FoodService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/foods")
@@ -21,51 +31,35 @@ public class FoodController {
         this.service = service;
     }
 
+    // Todos los roles lo usan para sus select; ?estado=activo o ?idCategoria=3 para filtrar
     @GetMapping
-    @RequiereRol({Roles.ADMIN, Roles.COMERCIO, Roles.ORGANIZACION, Roles.BENEFICIARIO})
-    public List<Food> listar() {
-        return service.listar();
+    public List<Food> findAll(@RequestParam(required = false) String estado,
+                              @RequestParam(required = false) Integer idCategoria) {
+        return service.findAll(estado, idCategoria);
     }
 
     @GetMapping("/{id}")
-    @RequiereRol({Roles.ADMIN, Roles.COMERCIO, Roles.ORGANIZACION, Roles.BENEFICIARIO})
-    public ResponseEntity<?> buscar(@PathVariable int id) {
-        return service.buscarPorId(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(404)
-                        .body(Map.of("message", "Food " + id + " no encontrado")));
+    public Food findById(@PathVariable int id) {
+        return service.findById(id);
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> crear(@RequestBody CreateFoodRequest request) {
-        if (request.nombreAlimento() == null || request.nombreAlimento().isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "El campo 'nombreAlimento' es obligatorio"));
-        }
-        return ResponseEntity.status(201).body(service.crear(request));
+    public Food create(@Valid @RequestBody CreateFoodRequest datos) {
+        return service.create(datos);
     }
 
     @PutMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> actualizar(@PathVariable int id, @RequestBody CreateFoodRequest request) {
-        if (request.nombreAlimento() == null || request.nombreAlimento().isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "El campo 'nombreAlimento' es obligatorio"));
-        }
-        return service.actualizar(id, request)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(404)
-                        .body(Map.of("message", "Food " + id + " no encontrado")));
+    public Food update(@PathVariable int id, @Valid @RequestBody CreateFoodRequest datos) {
+        return service.update(id, datos);
     }
 
     @DeleteMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> eliminar(@PathVariable int id) {
-        if (service.eliminar(id)) {
-            return ResponseEntity.ok(Map.of("message", "Food " + id + " fue eliminado"));
-        }
-        return ResponseEntity.status(404)
-                .body(Map.of("message", "Food " + id + " no encontrado"));
+    public Mensaje delete(@PathVariable int id) {
+        service.delete(id);
+        return new Mensaje("El alimento " + id + " fue eliminado");
     }
 }
