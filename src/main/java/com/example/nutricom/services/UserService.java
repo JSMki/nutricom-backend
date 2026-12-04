@@ -33,6 +33,7 @@ public class UserService {
     }
 
     public User createUser(CreateUserRequest request) {
+        validarPasswordCreacion(request.password());
         String correo = normalizarCorreo(request.correo());
         String rol = normalizarRol(request.rol(), Roles.POR_DEFECTO);
         validarCorreoDisponible(correo);
@@ -52,18 +53,25 @@ public class UserService {
     }
 
     public User updateUser(int id, CreateUserRequest request) {
-        if (usuarios.buscarPorId(id).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
-        }
-
+        User usuarioActual = usuarios.buscarPorId(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
         String correo = normalizarCorreo(request.correo());
         validarCorreoDisponibleParaOtro(correo, id);
-        User usuarioActual = usuarios.buscarPorId(id).orElseThrow();
         String rol = normalizarRol(request.rol(), usuarioActual.rol());
         validarRol(rol);
 
+        String password = request.password();
+        String contrasenaHash = usuarioActual.contrasenaHash();
+        if (password != null && !password.isBlank()) {
+            if (password.length() < 6) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "La contraseña debe tener al menos 6 caracteres");
+            }
+            contrasenaHash = encoder.encode(password);
+        }
+
         try {
-            usuarios.actualizar(id, request.nombreUsuario().trim(), correo, encoder.encode(request.password()),
+            usuarios.actualizar(id, request.nombreUsuario().trim(), correo, contrasenaHash,
                     request.telefono(), request.estado().trim().toLowerCase(Locale.ROOT), rol);
         } catch (DuplicateKeyException e) {
             throw correoDuplicado(e);
@@ -83,6 +91,13 @@ public class UserService {
 
     private String normalizarCorreo(String correo) {
         return correo.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void validarPasswordCreacion(String password) {
+        if (password == null || password.isBlank() || password.length() < 6) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La contraseña debe tener entre 6 y 72 caracteres");
+        }
     }
 
     private String normalizarRol(String rol, String rolPredeterminado) {

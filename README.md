@@ -103,7 +103,7 @@ Ejemplo para `POST /api/usuarios`:
 }
 ```
 
-El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
+El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En `PUT`, `password` es opcional: si no se envía o viene vacío, se conserva la contraseña actual; si se envía una nueva, debe tener al menos 6 caracteres y se cifra antes de guardarse. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
 
 ### Organizaciones — `/api/organizaciones`
 

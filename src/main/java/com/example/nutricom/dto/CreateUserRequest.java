@@ -14,8 +14,7 @@ public record CreateUserRequest(
         @Size(max = 120, message = "El correo no puede pasar de 120 caracteres")
         String correo,
 
-        @NotBlank(message = "La contraseña es obligatoria")
-        @Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
+        @Size(max = 72, message = "La contraseña no puede pasar de 72 caracteres")
         String password,
 
         @Size(max = 20, message = "El teléfono no puede pasar de 20 caracteres")
