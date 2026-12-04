@@ -360,6 +360,72 @@
           "response": []
         },
         {
+          "name": "Actualizar usuario (conservar contraseña)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"maria\",\n  \"correo\": \"maria@example.com\",\n  \"telefono\": \"555-9876\",\n  \"estado\": \"activo\",\n  \"rol\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Requiere token de administrador. Envía los datos completos de la cuenta. Password se puede omitir o enviar como cadena vacía para conservar la contraseña; si se incluye una contraseña nueva, debe tener entre 6 y 72 caracteres. No envíes contrasenaHash."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario (cambiar contraseña)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"maria\",\n  \"correo\": \"maria@example.com\",\n  \"password\": \"NuevaClave2026\",\n  \"telefono\": \"555-9876\",\n  \"estado\": \"activo\",\n  \"rol\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Requiere token de administrador. Cambia la contraseña usando un valor de 6 a 72 caracteres; el backend guarda únicamente su hash."
+          },
+          "response": []
+        },
+        {
           "name": "delete user",
           "request": {
             "method": "DELETE",

@@ -87,10 +87,12 @@ El repositorio incluye la colección lista para importar en `Postman/NutriCom.po
 | `GET` | `/api/usuarios` | — | `200` con la lista |
 | `GET` | `/api/usuarios/{id}` | — | `200` con el usuario o `404` si no existe |
 | `POST` | `/api/usuarios` | JSON de creación | `201` con el usuario creado |
-| `PUT` | `/api/usuarios/{id}` | JSON con los datos actualizados | `200` con el usuario o `404` si no existe |
+| `PUT` | `/api/usuarios/{id}` | Datos completos de la cuenta; `password` opcional | `200` con el usuario o `404` si no existe |
 | `DELETE` | `/api/usuarios/{id}` | — | `200` con mensaje o `404` si no existe |
 
 Estas rutas requieren un token de administrador. Los usuarios se leen y guardan en PostgreSQL; al crearlos se asigna `beneficiario` por defecto o se puede indicar `rol` (`beneficiario`, `comercio`, `organizacion` o `admin`). El rol debe existir y estar activo en `roles`. El correo se guarda en minúsculas y debe ser único. Si un usuario tiene registros relacionados, la base impide borrarlo y la API responde `409`.
+
+`PUT /api/usuarios/{id}` reemplaza los datos de la cuenta, por lo que requiere `nombreUsuario`, `correo` y `estado`. `telefono` y `rol` conservan la validación y el comportamiento actuales. `password` puede omitirse o enviarse como `""` para conservar la contraseña; si se envía una nueva, debe tener entre 6 y 72 caracteres y se almacena con BCrypt. No envíes `contrasenaHash`; la API no expone el hash en sus respuestas.
 
 Ejemplo para `POST /api/usuarios`:
 
@@ -100,6 +102,18 @@ Ejemplo para `POST /api/usuarios`:
   "correo": "maria@example.com",
   "password": "Prueba2026",
   "telefono": "555-1234",
+  "estado": "activo",
+  "rol": "beneficiario"
+}
+```
+
+Ejemplo para `PUT /api/usuarios/{id}` sin cambiar la contraseña:
+
+```json
+{
+  "nombreUsuario": "maria",
+  "correo": "maria@example.com",
+  "telefono": "555-9876",
   "estado": "activo",
   "rol": "beneficiario"
 }
