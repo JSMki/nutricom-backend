@@ -8345,6 +8345,1564 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Recipes",
+      "description": "Recetas, sus ingredientes y las recomendaciones conectadas a Neon (/api/recipes).\n\nCorre la carpeta completa de arriba hacia abajo (o con el Runner). Las 0.x preparan al admin, una beneficiaria con una familia de 4 integrantes y dos alimentos de prueba; al final se borra lo que se creó, así que se puede correr varias veces.\n\nRecomendaciones: costo para mi familia = costo por porción × integrantes, de la más barata a la más cara; con ?presupuesto= solo salen las que alcanzan.\n\nPor defecto usa tokenAdmin; las de beneficiaria usan tokenFamilia.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenAdmin}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "0.1 login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.2 registrar cuenta de beneficiaria (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Torres\",\n  \"email\": \"ana.torres@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.3 login beneficiaria (guarda tokenFamilia)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenFamilia', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.torres@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.4 crear su perfil de beneficiaria (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('perfil creado o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/beneficiarios",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Hidalgo\",\n  \"numero\": \"12\",\n  \"direccion\": \"Hidalgo 12, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.5 dejar su familia en 4 integrantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('4 integrantes', () => pm.expect(pm.response.json().numeroIntegrantes).to.eql(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Hidalgo\",\n  \"numero\": \"12\",\n  \"direccion\": \"Hidalgo 12, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.6 categorías (guarda idCategoriaPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idCategoriaPrueba', pm.response.json()[0].idCategoria);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.7 unidades (guarda idUnidadPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idUnidadPrueba', pm.response.json()[0].idUnidad);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/units",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "units"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.8 admin crea el alimento A de prueba (guarda idAlimentoRecA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 alimento creado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idAlimentoRecA', pm.response.json().idAlimento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Receta A {{$timestamp}}\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.9 admin crea el alimento B de prueba (guarda idAlimentoRecB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 alimento creado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idAlimentoRecB', pm.response.json().idAlimento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Receta B {{$timestamp}}\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta (guarda idRecetaPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 receta creada', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test('costo por porción 60 / 4 = 15', () => pm.expect(Number(r.costoPorPorcion)).to.eql(15));",
+                  "pm.test('2 ingredientes y guarda la propuesta', () => { pm.expect(r.totalIngredientes).to.eql(2); pm.expect(r.propuesta).to.eql('Ideal para la merienda'); });",
+                  "pm.collectionVariables.set('idRecetaPrueba', r.idReceta);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta sin nombre (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 nombre obligatorio', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta sin ingredientes (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 al menos un ingrediente', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta con ingrediente sin cantidad ni texto (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 cantidad o texto', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta con alimento inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 revisa los ingredientes', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": 999999,\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta con alimento repetido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 revisa los ingredientes', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 1\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta con 0 porciones (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 porciones mayores a 0', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 0,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta con costo negativo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 costo no negativo', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": -5,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta siendo beneficiaria (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista recetas (beneficiaria)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('incluye la receta nueva', () => pm.expect(pm.response.json().map(r => r.idReceta)).to.include(Number(pm.collectionVariables.get('idRecetaPrueba'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar receta por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar receta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ingredientes de la receta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const i = pm.response.json();",
+                  "pm.test('2 ingredientes, uno al gusto', () => { pm.expect(i).to.have.lengthOf(2); pm.expect(i.some(x => x.cantidadTexto === 'al gusto')).to.eql(true); });",
+                  "pm.test('cada uno trae su unidad', () => i.forEach(x => pm.expect(x.unidad).to.be.a('string')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}/ingredients",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}",
+                "ingredients"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ingredientes de receta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/999999/ingredients",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "999999",
+                "ingredients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar receta (5 porciones, $50, 1 ingrediente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('costo por porción 50 / 5 = 10', () => pm.expect(Number(r.costoPorPorcion)).to.eql(10));",
+                  "pm.test('ahora tiene 1 ingrediente', () => pm.expect(r.totalIngredientes).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 5,\n  \"costoEstimado\": 50,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar receta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Arroz con leche {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 4,\n  \"costoEstimado\": 60,\n  \"propuesta\": \"Ideal para la merienda\",\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear receta cara (2 porciones, $200; guarda idRecetaCara)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 receta creada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idRecetaCara', pm.response.json().idReceta);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreReceta\": \"Banquete {{$timestamp}}\",\n  \"descripcion\": \"Postre económico\",\n  \"tiempoPreparacion\": 40,\n  \"porciones\": 2,\n  \"costoEstimado\": 200,\n  \"ingredientes\": [\n    {\n      \"idAlimento\": {{idAlimentoRecA}},\n      \"cantidad\": 0.5\n    },\n    {\n      \"idAlimento\": {{idAlimentoRecB}},\n      \"cantidadTexto\": \"al gusto\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recomendadas para mi familia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const barata = lista.find(r => r.idReceta === Number(pm.collectionVariables.get('idRecetaPrueba')));",
+                  "const cara = lista.find(r => r.idReceta === Number(pm.collectionVariables.get('idRecetaCara')));",
+                  "pm.test('la barata: $10 × 4 = $40 y sí alcanza', () => { pm.expect(Number(barata.costoParaMiFamilia)).to.eql(40); pm.expect(barata.alcanzaParaMiFamilia).to.eql(true); });",
+                  "pm.test('la cara: $100 × 4 = $400 y no alcanza', () => { pm.expect(Number(cara.costoParaMiFamilia)).to.eql(400); pm.expect(cara.alcanzaParaMiFamilia).to.eql(false); });",
+                  "pm.test('la barata va antes que la cara', () => pm.expect(lista.indexOf(barata)).to.be.below(lista.indexOf(cara)));",
+                  "pm.test('trae los ingredientes como texto', () => pm.expect(barata.ingredientes).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/recommended",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "recommended"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recomendadas con presupuesto de $100",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.idReceta);",
+                  "pm.test('entra la barata y no la cara', () => { pm.expect(ids).to.include(Number(pm.collectionVariables.get('idRecetaPrueba'))); pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('idRecetaCara'))); });",
+                  "pm.test('ninguna pasa del presupuesto', () => pm.response.json().forEach(r => pm.expect(Number(r.costoParaMiFamilia)).to.be.at.most(100)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/recommended?presupuesto=100",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "recommended"
+              ],
+              "query": [
+                {
+                  "key": "presupuesto",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recomendadas con presupuesto 0 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 presupuesto mayor a 0', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/recommended?presupuesto=0",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "recommended"
+              ],
+              "query": [
+                {
+                  "key": "presupuesto",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recomendadas siendo admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo beneficiarios', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/recommended",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "recommended"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recomendadas sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/recommended",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "recommended"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar receta siendo beneficiaria (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFamilia}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar la receta de prueba (con sus ingredientes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar la receta cara",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaCara}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaCara}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar receta eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 ya no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/{{idRecetaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "{{idRecetaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar receta inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "admin elimina el alimento A de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoRecA}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoRecA}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "admin elimina el alimento B de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoRecB}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoRecB}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista recetas sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/recipes",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -8462,6 +10020,26 @@
     },
     {
       "key": "idLote2",
+      "value": ""
+    },
+    {
+      "key": "tokenFamilia",
+      "value": ""
+    },
+    {
+      "key": "idAlimentoRecA",
+      "value": ""
+    },
+    {
+      "key": "idAlimentoRecB",
+      "value": ""
+    },
+    {
+      "key": "idRecetaPrueba",
+      "value": ""
+    },
+    {
+      "key": "idRecetaCara",
       "value": ""
     }
   ]
