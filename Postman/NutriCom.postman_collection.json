@@ -268,6 +268,34 @@
           "response": []
         },
         {
+          "name": "mis solicitudes (beneficiario)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/requests/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "requests",
+                "mine"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenBeneficiario}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
           "name": "lista solis atendidas",
           "request": {
             "method": "GET",
@@ -291,26 +319,47 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/requests/2",
+              "raw": "{{Url}}/requests/{{idSolicitud}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "requests",
-                "2"
+                "{{idSolicitud}}"
               ]
             }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenBeneficiario}}",
+                "type": "string"
+              }
+            ]
           },
           "response": []
         },
         {
           "name": "crear solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('idSolicitud', pm.response.json().idSolicitud);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"fechaSolicitud\": \"2026-11-13\",\r\n  \"motivo\": \"Despensa para familia de 7 integrantes\",\r\n  \"numeroIntegrantes\": 7,\r\n  \"prioridad\": \"alta\"\r\n}\r\n",
+              "raw": "{\r\n  \"fechaSolicitud\": \"2026-11-13\",\r\n  \"motivo\": \"Despensa para familia\",\r\n  \"prioridad\": \"alta\",\r\n  \"alimentos\": [\r\n    { \"idAlimento\": 1, \"cantidad\": 5 },\r\n    { \"idAlimento\": 2, \"cantidad\": 2 }\r\n  ]\r\n}\r\n",
               "options": {
                 "raw": {
                   "language": "json"
@@ -327,10 +376,34 @@
               ]
             }
           },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenBeneficiario}}",
+                "type": "string"
+              }
+            ]
+          },
           "response": []
         },
         {
           "name": "atiende solicitud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('idSolicitud', pm.response.json().idSolicitud);",
+                  "  pm.collectionVariables.set('idEntrega', pm.response.json().idEntrega);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -354,7 +427,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"fechaSolicitud\": \"2026-11-13\",\r\n  \"motivo\": \"Apoyo con despensa para una familia\",\r\n  \"numeroIntegrantes\": 6,\r\n  \"prioridad\": \"alta\"\r\n}",
+              "raw": "{\r\n  \"fechaSolicitud\": \"2026-11-13\",\r\n  \"motivo\": \"Apoyo con despensa para una familia\",\r\n  \"prioridad\": \"alta\",\r\n  \"alimentos\": [\r\n    { \"idAlimento\": 1, \"cantidad\": 5 }\r\n  ]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -362,15 +435,25 @@
               }
             },
             "url": {
-              "raw": "{{Url}}/requests/3",
+              "raw": "{{Url}}/requests/{{idSolicitud}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "requests",
-                "3"
+                "{{idSolicitud}}"
               ]
             }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenBeneficiario}}",
+                "type": "string"
+              }
+            ]
           },
           "response": []
         },
@@ -380,15 +463,25 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{Url}}/requests/1",
+              "raw": "{{Url}}/requests/{{idSolicitud}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "requests",
-                "1"
+                "{{idSolicitud}}"
               ]
             }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenBeneficiario}}",
+                "type": "string"
+              }
+            ]
           },
           "response": []
         }
@@ -398,7 +491,171 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenOrganizacion}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deliveries",
+      "item": [
+        {
+          "name": "mis entregas (organización)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/deliveries/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "deliveries",
+                "mine"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenOrganizacion}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "ver todas las entregas (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/deliveries",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "deliveries"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenAdmin}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "ver entrega",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/deliveries/{{idEntrega}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "deliveries",
+                "{{idEntrega}}"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenOrganizacion}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "actualizar datos de entrega",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"fechaEntrega\": \"2026-11-15\",\r\n  \"responsable\": \"María López\",\r\n  \"observaciones\": \"Entrega coordinada\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/deliveries/{{idEntrega}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "deliveries",
+                "{{idEntrega}}"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenOrganizacion}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "marcar entrega completada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/deliveries/{{idEntrega}}/complete",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "deliveries",
+                "{{idEntrega}}",
+                "complete"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenOrganizacion}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenOrganizacion}}",
             "type": "string"
           }
         ]
@@ -10040,6 +10297,14 @@
     },
     {
       "key": "idRecetaCara",
+      "value": ""
+    },
+    {
+      "key": "idSolicitud",
+      "value": ""
+    },
+    {
+      "key": "idEntrega",
       "value": ""
     }
   ]
