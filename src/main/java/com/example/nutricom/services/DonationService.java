@@ -1,7 +1,6 @@
 package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateDonationRequest;
-import com.example.nutricom.models.Donations;
 import com.example.nutricom.structures.SinglyLinkedList;
 import org.springframework.stereotype.Service;
 

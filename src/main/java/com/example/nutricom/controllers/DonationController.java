@@ -1,7 +1,6 @@
 package com.example.nutricom.controllers;
 
 import com.example.nutricom.dto.CreateDonationRequest;
-import com.example.nutricom.models.Donations;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.DonationService;
