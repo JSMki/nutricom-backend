@@ -3,7 +3,7 @@
 
 Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios y organizaciones se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
+Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios, organizaciones, comercios y perfiles de beneficiarios se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
 
 ## Integrantes
 
@@ -109,7 +109,7 @@ El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directa
 
 El usuario es la cuenta común de autenticación (`usuarios`), y `roles` indica sus permisos. Organización es un perfil adicional en `organizaciones`, vinculado a esa cuenta con `id_usuario`; no es otra cuenta. `GET /api/organizaciones` pasa por `OrganizationService.listarActivas()` y `OrganizationRepository.listarPorEstado("activo")`, que ejecuta un `SELECT` en SQL. Para `/api/organizaciones/mia`, se toma el id del usuario desde el token y se busca su perfil por `id_usuario`. El flujo de usuarios es similar: controlador → `UserService` → `UsuarioRepository` → SQL de `usuarios` unido a `roles`.
 
-El rol `comercio` también existe, pero el perfil y los datos del comercio todavía se guardan en memoria; tampoco hay una tabla de perfil para beneficiarios, y las solicitudes no se vinculan a la cuenta que las creó. Así, por ahora solo organización tiene perfil persistente vinculado a su usuario. Esto no reemplaza ni duplica el trabajo de organizaciones que ya está conectado a SQL.
+El perfil de comercio y el de beneficiario también se guardan en PostgreSQL. Las solicitudes todavía usan memoria y aún no están vinculadas con beneficiarios.
 
 | Método | Ruta | Body | Respuesta |
 |---|---|---|---|
@@ -132,6 +132,69 @@ Ejemplo para `POST /api/organizaciones`:
   "numeroOrg": "120",
   "idColonia": 1,
   "idUsuario": 2
+}
+```
+
+### Beneficiarios — `/api/beneficiarios`
+
+Un beneficiario puede tener una cuenta de usuario (`id_usuario`) o ser registrado sin cuenta por una organización (`id_organizacion`). El módulo consulta la vista `v_beneficiarios`, que combina los datos de cuenta con los datos del perfil. Todos los endpoints requieren autenticación; las rutas administrativas requieren el rol `admin`.
+
+| Método | Ruta | Acceso | Respuesta |
+|---|---|---|---|
+| `GET` | `/api/beneficiarios` | Admin | Lista todos los perfiles |
+| `GET` | `/api/beneficiarios/{id}` | Admin | Perfil o `404` |
+| `POST` | `/api/beneficiarios` | Beneficiario u organización | Crea perfil propio o registra a una persona; `201` |
+| `GET` | `/api/beneficiarios/mia` | Beneficiario | Perfil asociado a la cuenta del token |
+| `PUT` | `/api/beneficiarios/mia` | Beneficiario | Actualiza su perfil |
+| `GET` | `/api/beneficiarios/registrados` | Organización | Lista solo los registrados por esa organización |
+| `PUT` | `/api/beneficiarios/registrados/{id}` | Organización | Actualiza solo un perfil registrado por esa organización |
+| `PUT` | `/api/beneficiarios/{id}` | Admin | Actualiza un perfil |
+| `DELETE` | `/api/beneficiarios/{id}` | Admin | Elimina el perfil; responde `409` si tiene solicitudes relacionadas |
+| `GET` | `/api/beneficiarios/catalogos` | Cualquier usuario autenticado | Tipos de preferencia y alergias disponibles |
+| `GET`, `PUT` | `/api/beneficiarios/mia/preferencias` | Beneficiario | Consulta o reemplaza sus preferencias |
+| `GET`, `PUT` | `/api/beneficiarios/mia/alergias` | Beneficiario | Consulta o reemplaza sus alergias |
+| `GET`, `PUT` | `/api/beneficiarios/registrados/{id}/preferencias` | Organización propietaria | Consulta o reemplaza preferencias de su registrado |
+| `GET`, `PUT` | `/api/beneficiarios/registrados/{id}/alergias` | Organización propietaria | Consulta o reemplaza alergias de su registrado |
+| `GET`, `PUT` | `/api/beneficiarios/{id}/preferencias` | Admin | Consulta o reemplaza preferencias |
+| `GET`, `PUT` | `/api/beneficiarios/{id}/alergias` | Admin | Consulta o reemplaza alergias |
+
+El body usa `numeroIntegrantes` (obligatorio y mayor que cero), y puede incluir `idColonia`, `colonia`, `calle`, `numero` y `direccion`. Para que una organización registre a una persona sin cuenta también debe enviar `nombre`; `apellido`, `apellidoMaterno`, `telefono` y `correo` son opcionales. En la creación de perfil de una cuenta beneficiaria, el `id_usuario` se obtiene del token; al registrar personas, el `id_organizacion` también se obtiene del token. No se aceptan estos identificadores desde el body. Si se envía `idColonia`, debe existir en `colonias`.
+
+Ejemplo de registro por una organización:
+
+```json
+{
+  "nombre": "Laura",
+  "apellido": "Méndez",
+  "apellidoMaterno": "Ruiz",
+  "telefono": "555-1234",
+  "correo": "laura@example.com",
+  "numeroIntegrantes": 4,
+  "idColonia": 1,
+  "colonia": "Centro",
+  "calle": "Reforma",
+  "numero": "25",
+  "direccion": "Reforma 25, Centro"
+}
+```
+
+Las preferencias usan tipos existentes en `tipos_preferencia`; se envían con `idTipoPreferencia`, y opcionalmente `descripcion` y `observaciones`. Las alergias usan IDs existentes en `alergias`. Las peticiones `PUT` reemplazan la lista completa; enviar una lista vacía la limpia. Ejemplos:
+
+```json
+{
+  "preferencias": [
+    {
+      "idTipoPreferencia": 1,
+      "descripcion": "Evita alimentos muy condimentados",
+      "observaciones": "Preferencia familiar"
+    }
+  ]
+}
+```
+
+```json
+{
+  "alergias": [1, 3]
 }
 ```
 
@@ -262,7 +325,7 @@ Ejemplo para `POST /api/foods` o `PUT /api/foods/{id}`:
 4. Vuelve a ejecutar `GET /api/commerces/1/donations`: la nueva donación aparece en la lista.
    **Datos en memoria**
 
-Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados, atendidos o eliminados no se conservan al reiniciar la aplicación. Usuarios y organizaciones se guardan en PostgreSQL y sí persisten.
+Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados, atendidos o eliminados no se conservan al reiniciar la aplicación. Usuarios, organizaciones, comercios y beneficiarios se guardan en PostgreSQL y sí persisten.
 
 ## Estructuras de datos
 
@@ -279,7 +342,7 @@ Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/
 src/main/java/com/example/nutricom/
 ├── controllers/   # endpoints REST
 ├── services/      # lógica de negocio
-├── repositories/  # consultas SQL para usuarios y organizaciones
+├── repositories/  # consultas SQL para usuarios, organizaciones, comercios y beneficiarios
 ├── models/        # modelos del sistema
 ├── dto/           # datos recibidos en los bodies JSON
 └── structures/    # Node, SinglyLinkedList y Queue
