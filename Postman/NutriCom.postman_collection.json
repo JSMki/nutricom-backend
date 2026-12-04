@@ -1257,10 +1257,747 @@
       "name": "Donation",
       "item": [
         {
-          "name": "lista donaciones",
+          "name": "0.1 registrar cuenta de comercio donador (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marta Domínguez\",\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.2 registrar cuenta de organización A (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laura Ríos\",\n  \"email\": \"laura.rios@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"organizacion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.3 registrar cuenta de organización B (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pedro Salas\",\n  \"email\": \"pedro.salas@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"organizacion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.1 login comercio donador (guarda tokenDonador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenDonador', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 login organización A (guarda tokenOrgA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenOrgA', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"laura.rios@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 login organización B (guarda tokenOrgB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenOrgB', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro.salas@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.1 crear el comercio del donador (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comercio creado o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Abarrotes Doña Marta\",\n  \"razonSocial\": \"Marta Domínguez Ortiz\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"direccion\": \"5 de Mayo 214\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 ver el comercio del donador (guarda idComercioDonador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idComercioDonador', pm.response.json().idComercio);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "mine"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 crear organización A (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('organización creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"Banco de Alimentos Esperanza\",\n  \"tipoOrganizacion\": \"Banco de alimentos\",\n  \"responsable\": \"Laura Ríos\",\n  \"direccion\": \"Reforma 710, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 crear organización B (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('organización creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"Comedor Comunitario Luz\",\n  \"tipoOrganizacion\": \"Comedor comunitario\",\n  \"responsable\": \"Pedro Salas\",\n  \"direccion\": \"Av. Juárez 1520, La Paz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 ver organización A (guarda idOrgA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idOrgA', pm.response.json().idOrganizacion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/mia",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "mia"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 ver organización B (guarda idOrgB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idOrgB', pm.response.json().idOrganizacion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/organizaciones/mia",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "mia"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.7 activar organización A (admin; 400 si ya estaba activa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('activada o ya no estaba pendiente', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones/{{idOrgA}}/estado",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "{{idOrgA}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.8 activar organización B (admin; 400 si ya estaba activa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('activada o ya no estaba pendiente', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones/{{idOrgB}}/estado",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "{{idOrgB}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación (guarda idDonacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 donación creada', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "pm.test('total = suma de cantidades (12.5)', () => pm.expect(Number(d.cantidadTotal)).to.eql(12.5));",
+                  "pm.test('entra disponible y sin organización', () => { pm.expect(d.estado).to.eql('disponible'); pm.expect(d.idOrganizacion).to.eql(null); });",
+                  "pm.collectionVariables.set('idDonacion', d.idDonacion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{Url}}/donations",
               "host": [
@@ -1269,23 +2006,324 @@
               "path": [
                 "donations"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Arroz y frijol en buen estado\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 10,\n      \"fechaCaducidad\": \"2027-03-01\"\n    },\n    {\n      \"idAlimento\": {{idAlimento2}},\n      \"cantidad\": 2.5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
         },
         {
-          "name": "buscar donación",
+          "name": "crear donación sin alimentos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 al menos un alimento', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Vacía\",\n  \"detalles\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación con cantidad negativa (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 cantidad mayor a 0', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": -3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación con alimento inexistente (400, se deshace todo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 revisa los alimentos', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 1\n    },\n    {\n      \"idAlimento\": 999999,\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación con alimento repetido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 revisa los alimentos', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 1\n    },\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación siendo organización (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo comercios', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Arroz y frijol en buen estado\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 10,\n      \"fechaCaducidad\": \"2027-03-01\"\n    },\n    {\n      \"idAlimento\": {{idAlimento2}},\n      \"cantidad\": 2.5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mis donaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('incluye la donación nueva', () => pm.expect(pm.response.json().map(d => d.idDonacion)).to.include(Number(pm.collectionVariables.get('idDonacion'))));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/donations/2",
+              "raw": "{{Url}}/donations/mine",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "donations",
-                "2"
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar donación por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alimentos de la donación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae los 2 alimentos', () => pm.expect(pm.response.json()).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/details",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "details"
               ]
             }
           },
@@ -1293,105 +2331,47 @@
         },
         {
           "name": "buscar donación inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/donations/99",
+              "raw": "{{Url}}/donations/999999",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "donations",
-                "99"
+                "999999"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "donaciones de una organización",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{Url}}/donations/organization/1",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "donations",
-                "organization",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "crear donación",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{Url}}/donations",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "donations"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fechaDonacion\": \"2026-11-14\",\n  \"cantidadTotal\": 15,\n  \"estado\": \"pendiente\",\n  \"observaciones\": \"Tortillas y jitomate\",\n  \"idComercio\": 1,\n  \"idOrganizacion\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "editar mi donación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('total recalculado (8)', () => pm.expect(Number(pm.response.json().cantidadTotal)).to.eql(8));"
+                ]
               }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "crear donación inválida (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{Url}}/donations",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "donations"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fechaDonacion\": \"2026-11-14\",\n  \"cantidadTotal\": 0,\n  \"estado\": \"pendiente\",\n  \"observaciones\": \"Tortillas y jitomate\",\n  \"idComercio\": 1,\n  \"idOrganizacion\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "actualizar donación",
+          ],
           "request": {
             "method": "PUT",
             "header": [
@@ -1401,18 +2381,18 @@
               }
             ],
             "url": {
-              "raw": "{{Url}}/donations/4",
+              "raw": "{{Url}}/donations/{{idDonacion}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "donations",
-                "4"
+                "{{idDonacion}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fechaDonacion\": \"2026-11-14\",\n  \"cantidadTotal\": 15,\n  \"estado\": \"entregada\",\n  \"observaciones\": \"Tortillas y jitomate\",\n  \"idComercio\": 1,\n  \"idOrganizacion\": 3\n}",
+              "raw": "{\n  \"observaciones\": \"Solo arroz, el frijol ya se entregó\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 8,\n      \"fechaCaducidad\": \"2027-03-01\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1423,18 +2403,1085 @@
           "response": []
         },
         {
-          "name": "eliminar donación",
+          "name": "alimentos después de editar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda 1 alimento', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/donations/4",
+              "raw": "{{Url}}/donations/{{idDonacion}}/details",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "donations",
-                "4"
+                "{{idDonacion}}",
+                "details"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "donaciones disponibles (organización A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('solo disponibles', () => pm.response.json().forEach(d => pm.expect(d.estado).to.eql('disponible')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations?estado=disponible",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "disponible"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "donaciones del comercio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/{{idComercioDonador}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "{{idComercioDonador}}",
+                "donations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "aceptar siguiente sin reclamos (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no hay reclamos pendientes', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims/accept-next",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims",
+                "accept-next"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización B reclama primero (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 reclamo creado', () => pm.response.to.have.status(201));",
+                  "pm.test('queda solicitado', () => pm.expect(pm.response.json().estado).to.eql('solicitado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Atendemos a 40 familias\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización A reclama después (201, sin body)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 reclamo creado', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización A reclama otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya la reclamó', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "comercio reclama (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo organizaciones', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reclamos de mi donación (en orden de llegada)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('2 reclamos, primero la organización B', () => { pm.expect(r).to.have.lengthOf(2); pm.expect(r[0].idOrganizacion).to.eql(Number(pm.collectionVariables.get('idOrgB'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mis reclamos (organización A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/claims/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "claims",
+                "mine"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recibir antes de que la asignen (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no está asignada a tu organización', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/receive",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "receive"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "aceptar siguiente de la cola (FIFO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('queda asignada', () => pm.expect(d.estado).to.eql('asignada'));",
+                  "pm.test('se asigna a la primera que reclamó (B)', () => pm.expect(d.idOrganizacion).to.eql(Number(pm.collectionVariables.get('idOrgB'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims/accept-next",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims",
+                "accept-next"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el reclamo de A quedó rechazado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().find(x => x.idDonacion === Number(pm.collectionVariables.get('idDonacion')));",
+                  "pm.test('rechazado', () => pm.expect(r.estado).to.eql('rechazado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/claims/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "claims",
+                "mine"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "aceptar siguiente otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya fue asignada', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims/accept-next",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims",
+                "accept-next"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar donación asignada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 solo disponibles', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Solo arroz, el frijol ya se entregó\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento1}},\n      \"cantidad\": 8,\n      \"fechaCaducidad\": \"2027-03-01\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar donación asignada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 solo disponibles', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reclamar donación asignada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya no está disponible', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "claims"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "donaciones recibidas (organización B)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('incluye la donación', () => pm.expect(pm.response.json().map(d => d.idDonacion)).to.include(Number(pm.collectionVariables.get('idDonacion'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/received",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "received"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización A intenta recibirla (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no es suya', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/receive",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "receive"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización B confirma la recepción",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda entregada', () => pm.expect(pm.response.json().estado).to.eql('entregada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/receive",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "receive"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "fecha de recepción guardada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('tiene fechaRecepcion', () => pm.expect(pm.response.json()[0].fechaRecepcion).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/details",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "details"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "recibir otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 solo asignadas', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacion}}/receive",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacion}}",
+                "receive"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgB}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar comercio con donaciones (admin, 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 tiene donaciones (llave foránea)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/{{idComercioDonador}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "{{idComercioDonador}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear donación para eliminar (guarda idDonacionBorrar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 creada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idDonacionBorrar', pm.response.json().idDonacion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Se va a eliminar\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimento2}},\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "organización A la reclama",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 reclamo creado', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacionBorrar}}/claims",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacionBorrar}}",
+                "claims"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar mi donación (con su reclamo y detalles)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacionBorrar}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacionBorrar}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar la donación eliminada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 ya no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacionBorrar}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacionBorrar}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista donaciones sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista de todas las donaciones (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
               ]
             }
           },
@@ -1446,17 +3493,471 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenDonador}}",
             "type": "string"
           }
         ]
-      }
+      },
+      "description": "Módulo de donaciones conectado a Neon (donaciones, detalle_donaciones y reclamos_donaciones).\n\nANTES DE CORRER: en Neon ejecuta SELECT id_alimento, nombre_alimento FROM alimentos; y pon dos ids distintos en las variables idAlimento1 e idAlimento2 de la colección.\n\nCorre la carpeta completa de arriba hacia abajo (o con el Runner). Las peticiones 0.x a 2.x preparan las cuentas: un comercio donador y dos organizaciones activas; aceptan 409/400 para poder correrla varias veces.\n\nFlujo: el comercio crea la donación (disponible) -> la organización B la reclama primero y luego la A -> el comercio acepta el siguiente de la cola (FIFO: se asigna a B y A queda rechazada) -> B confirma la recepción (entregada).\n\nPor defecto usa tokenDonador; las de organización usan tokenOrgA / tokenOrgB y las de admin tokenAdmin."
     },
     {
       "name": "Commerce",
       "item": [
         {
+          "name": "0. registrar cuenta de comercio (una sola vez)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ricardo Hidalgo\",\n  \"email\": \"ricardo.hidalgo@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1. login comercio (guarda tokenComercio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenComercio', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ricardo.hidalgo@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear mi comercio (guarda idComercio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 comercio creado', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.test('trae el id y el nombre', () => { pm.expect(c.idComercio).to.be.a('number'); pm.expect(c.nombreComercial).to.eql('Mercado Hidalgo'); });",
+                  "pm.collectionVariables.set('idComercio', c.idComercio);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Mercado Hidalgo\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado\",\n  \"direccion\": \"16 de Septiembre 301\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear mi comercio otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya tiene comercio', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Mercado Hidalgo\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado\",\n  \"direccion\": \"16 de Septiembre 301\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear comercio sin nombre (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 nombre obligatorio', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado\",\n  \"direccion\": \"16 de Septiembre 301\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear comercio siendo admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo cuentas de comercio', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Mercado Hidalgo\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado\",\n  \"direccion\": \"16 de Septiembre 301\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver mi comercio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('es el comercio guardado', () => pm.expect(pm.response.json().idComercio).to.eql(Number(pm.collectionVariables.get('idComercio'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "actualizar mi comercio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('guardó la nueva dirección', () => pm.expect(pm.response.json().direccion).to.eql('16 de Septiembre 305'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "mine"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Mercado Hidalgo\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado municipal\",\n  \"direccion\": \"16 de Septiembre 305\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "actualizar mi comercio con colonia muy larga (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 colonia de más de 100 caracteres', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "mine"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Mercado Hidalgo\",\n  \"razonSocial\": \"Mercado Hidalgo S.A. de C.V.\",\n  \"tipoComercio\": \"Mercado\",\n  \"direccion\": \"16 de Septiembre 301\",\n  \"colonia\": \"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
           "name": "lista comercios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1473,18 +3974,29 @@
           "response": []
         },
         {
-          "name": "buscar comercio",
+          "name": "buscar comercio por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/commerces/2",
+              "raw": "{{Url}}/commerces/{{idComercio}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "commerces",
-                "2"
+                "{{idComercio}}"
               ]
             }
           },
@@ -1492,148 +4004,196 @@
         },
         {
           "name": "buscar comercio inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{Url}}/commerces/99",
+              "raw": "{{Url}}/commerces/9999",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "commerces",
-                "99"
+                "9999"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "donaciones de un comercio",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{Url}}/commerces/1/donations",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "commerces",
-                "1",
-                "donations"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "crear comercio",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{Url}}/commerces",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "commerces"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombreComercio\": \"Tienda Lupita\",\n  \"razonSocial\": \"Lupita S.A. de C.V.\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"telefonoComercio\": \"2221112233\",\n  \"correoComercio\": \"lupita@correo.com\",\n  \"calleComercio\": \"Allende\",\n  \"numeroComercio\": \"9\",\n  \"idColonia\": 1,\n  \"idUsuario\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "eliminar comercio sin ser admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
               }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "crear comercio inválido (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{Url}}/commerces",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "commerces"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombreComercio\": \"Tienda Lupita\",\n  \"razonSocial\": \"Lupita S.A. de C.V.\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"telefonoComercio\": \"123\",\n  \"correoComercio\": \"lupita@correo.com\",\n  \"calleComercio\": \"Allende\",\n  \"numeroComercio\": \"9\",\n  \"idColonia\": 1,\n  \"idUsuario\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "actualizar comercio",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{Url}}/commerces/4",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "commerces",
-                "4"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombreComercio\": \"Tienda Lupita\",\n  \"razonSocial\": \"Lupita S.A. de C.V.\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"telefonoComercio\": \"2224445566\",\n  \"correoComercio\": \"lupita@correo.com\",\n  \"calleComercio\": \"Allende\",\n  \"numeroComercio\": \"9\",\n  \"idColonia\": 1,\n  \"idUsuario\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "eliminar comercio",
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{Url}}/commerces/4",
+              "raw": "{{Url}}/commerces/{{idComercio}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "commerces",
-                "4"
+                "{{idComercio}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar comercio inexistente (404, admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/9999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "9999"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista comercios sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar el comercio de prueba (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/{{idComercio}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "{{idComercio}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver mi comercio ya eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 ya no tiene comercio', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/commerces/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces",
+                "mine"
               ]
             }
           },
@@ -1645,11 +4205,12 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenComercio}}",
             "type": "string"
           }
         ]
-      }
+      },
+      "description": "Módulo de comercios conectado a Neon. Orden sugerido: 0 (solo la primera vez), 1 y 2 para guardar los tokens, y luego las demás de arriba hacia abajo. Por defecto usa tokenComercio; las de admin usan tokenAdmin. Las dos últimas borran el comercio de prueba, así que la carpeta se puede correr completa varias veces. El 409 al eliminar un comercio con donaciones se agrega cuando se migren las donaciones."
     },
     {
       "name": "Beneficiarios",
@@ -2140,11 +4701,11 @@
   "variable": [
     {
       "key": "Url",
-      "value": "http://localhost:8080/api"
+      "value": "https://nutricom-backend.onrender.com/api"
     },
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://nutricom-backend.onrender.com"
     },
     {
       "key": "token",
@@ -2155,11 +4716,59 @@
       "value": ""
     },
     {
-      "key": "tokenBeneficiario",
+      "key": "tokenAdmin",
       "value": ""
     },
     {
-      "key": "tokenAdmin",
+      "key": "tokenComercio",
+      "value": ""
+    },
+    {
+      "key": "idComercio",
+      "value": ""
+    },
+    {
+      "key": "tokenDonador",
+      "value": ""
+    },
+    {
+      "key": "tokenOrgA",
+      "value": ""
+    },
+    {
+      "key": "tokenOrgB",
+      "value": ""
+    },
+    {
+      "key": "idComercioDonador",
+      "value": ""
+    },
+    {
+      "key": "idOrgA",
+      "value": ""
+    },
+    {
+      "key": "idOrgB",
+      "value": ""
+    },
+    {
+      "key": "idDonacion",
+      "value": ""
+    },
+    {
+      "key": "idDonacionBorrar",
+      "value": ""
+    },
+    {
+      "key": "idAlimento1",
+      "value": "1"
+    },
+    {
+      "key": "idAlimento2",
+      "value": "2"
+    },
+    {
+      "key": "tokenBeneficiario",
       "value": ""
     },
     {
