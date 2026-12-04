@@ -1,12 +1,18 @@
 package com.example.nutricom.models;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public record Request(
         int idSolicitud,
+        int idBeneficiario,
+        String nombreBeneficiario,
         LocalDate fechaSolicitud,
         String motivo,
-        int numeroIntegrantes,
+        Integer numeroIntegrantes,
         String prioridad,
-        String estado) {
+        String estado,
+        Integer idOrganizacion,
+        Integer idEntrega,
+        List<RequestFood> alimentos) {
 }
