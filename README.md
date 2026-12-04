@@ -3,7 +3,9 @@
 
 Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios, organizaciones, comercios y perfiles de beneficiarios se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
+Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Sus módulos de cuentas, perfiles, catálogos, inventarios, recetas, donaciones, solicitudes y entregas usan PostgreSQL; la base de producción está alojada en Neon. Las colas FIFO se reconstruyen a partir de datos persistidos y no sustituyen a la base de datos.
+
+> Para el contrato vigente de rutas, roles, cuerpos JSON, relaciones de perfiles y flujos del frontend, consulta [FRONTEND_API.md](FRONTEND_API.md). Esa guía refleja la implementación actual; algunos ejemplos y secciones históricas de este README pueden no estar actualizados.
 
 ## Integrantes
 
@@ -379,9 +381,9 @@ Ejemplo para `POST /api/foods` o `PUT /api/foods/{id}`:
 2. Ejecuta `GET /api/commerces/1/donations` para ver las donaciones del Mercado Hidalgo.
 3. Registra una donación con `POST /api/donations` usando `"idComercio": 1`.
 4. Vuelve a ejecutar `GET /api/commerces/1/donations`: la nueva donación aparece en la lista.
-   **Datos en memoria**
+   **Persistencia**
 
-   Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados o eliminados no se conservan al reiniciar la aplicación. Usuarios, organizaciones, comercios, beneficiarios, solicitudes, alimentos solicitados y entregas se guardan en PostgreSQL y sí persisten.
+   Los módulos de negocio actuales guardan sus datos en PostgreSQL. Las estructuras FIFO se usan para procesar elementos pendientes y se reconstruyen desde la base; no son el almacenamiento de los registros.
 
 ## Estructuras de datos
 
@@ -389,8 +391,7 @@ Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/
 
 | Estructura | Uso |
 |---|---|
-| `SinglyLinkedList` | Donaciones, comercios y alimentos de los módulos que aún usan memoria |
-| `Queue` | Organizaciones que esperan validación |
+| `Queue` | Procesamiento FIFO de organizaciones pendientes y reclamos de donaciones, reconstruido desde PostgreSQL |
 
 ## Estructura del proyecto
 
