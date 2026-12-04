@@ -1,94 +1,139 @@
 package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateRequestRequest;
+import com.example.nutricom.models.Beneficiary;
+import com.example.nutricom.models.Organization;
 import com.example.nutricom.models.Request;
-import com.example.nutricom.structures.Queue;
-import com.example.nutricom.structures.SinglyLinkedList;
+import com.example.nutricom.repositories.DeliveryRepository;
+import com.example.nutricom.repositories.RequestRepository;
+import com.example.nutricom.security.Roles;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class RequestService {
 
-    // Pending requests: served in arrival order
-    private final Queue<Request> pending = new Queue<>();
-    // History of already served requests
-    private final SinglyLinkedList<Request> served = new SinglyLinkedList<>();
-    private int nextId = 1;
+    private final RequestRepository requests;
+    private final DeliveryRepository deliveries;
+    private final BeneficiaryService beneficiaries;
+    private final OrganizationService organizations;
 
-    public RequestService() {
-        create(new CreateRequestRequest(LocalDate.of(2026, 11, 10), "Familia sin despensa esta semana", 5, "alta"));
-        create(new CreateRequestRequest(LocalDate.of(2026, 11, 11), "Apoyo para comedor comunitario", 30, "media"));
-        create(new CreateRequestRequest(LocalDate.of(2026, 11, 12), "Frutas y verduras para niños", 4, "baja"));
+    public RequestService(RequestRepository requests, DeliveryRepository deliveries,
+                          BeneficiaryService beneficiaries, OrganizationService organizations) {
+        this.requests = requests;
+        this.deliveries = deliveries;
+        this.beneficiaries = beneficiaries;
+        this.organizations = organizations;
     }
 
     public List<Request> listPending() {
-        return pending.toList();
+        return requests.listarPendientes();
     }
 
-    public List<Request> listServed() {
-        return served.toList();
-    }
-
-    public Optional<Request> findById(int id) {
-        Optional<Request> inQueue = pending.toList().stream()
-                .filter(r -> r.idSolicitud() == id)
-                .findFirst();
-        if (inQueue.isPresent()) {
-            return inQueue;
+    public List<Request> listServed(int idUsuario, String rol) {
+        if (Roles.ADMIN.equals(rol)) {
+            return requests.listarAtendidas();
         }
-        return served.find(r -> r.idSolicitud() == id);
+        Organization organization = organizations.buscarMia(idUsuario);
+        return requests.listarAtendidasPorOrganizacion(organization.idOrganizacion());
     }
 
-    public Request create(CreateRequestRequest dto) {
-        Request request = new Request(
-                nextId++,
-                dto.fechaSolicitud() == null ? LocalDate.now() : dto.fechaSolicitud(),
-                dto.motivo(),
-                dto.numeroIntegrantes(),
-                dto.prioridad() == null || dto.prioridad().isBlank() ? "media" : dto.prioridad(),
-                "pendiente");
-        pending.enqueue(request);
+    public List<Request> listMine(int idUsuario) {
+        Beneficiary beneficiary = beneficiaries.buscarMio(idUsuario);
+        return requests.listarPorBeneficiario(beneficiary.idBeneficiario());
+    }
+
+    public Request findById(int idUsuario, String rol, int id) {
+        Request request = requests.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "La solicitud " + id + " no existe"));
+        if (Roles.BENEFICIARIO.equals(rol)
+                && request.idBeneficiario() != beneficiaries.buscarIdMio(idUsuario)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Esta solicitud no pertenece a tu perfil");
+        }
+        if (Roles.ORGANIZACION.equals(rol)) {
+            int idOrganizacion = organizations.buscarMia(idUsuario).idOrganizacion();
+            if (request.idOrganizacion() != null && request.idOrganizacion() != idOrganizacion) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Esta solicitud está asignada a otra organización");
+            }
+        }
         return request;
     }
 
-    // Serves the request that has been waiting the longest
-    public Optional<Request> serveNext() {
-        Optional<Request> next = pending.dequeue();
-        return next.map(r -> {
-            Request atendida = new Request(r.idSolicitud(), r.fechaSolicitud(), r.motivo(),
-                    r.numeroIntegrantes(), r.prioridad(), "atendida");
-            served.insertLast(atendida);
-            return atendida;
-        });
+    @Transactional
+    public Request create(int idUsuario, CreateRequestRequest datos) {
+        Beneficiary beneficiary = beneficiaries.buscarMio(idUsuario);
+        try {
+            return requests.crear(beneficiary.idBeneficiario(), beneficiary.numeroIntegrantes(), datos);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Revisa los alimentos: alguno no existe o está repetido", e);
+        }
     }
 
-    // Updates the data of an existing request (pending or served)
-    public Optional<Request> update(int id, CreateRequestRequest dto) {
-        Optional<Request> found = findById(id);
-        if (found.isEmpty()) {
+    @Transactional
+    public Optional<Request> serveNext(int idUsuario) {
+        Organization organization = organizations.buscarMia(idUsuario);
+        if (!"activo".equals(organization.estado())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Solo una organización activa puede asignar solicitudes");
+        }
+        Optional<Integer> siguiente = requests.bloquearSiguientePendiente();
+        if (siguiente.isEmpty()) {
             return Optional.empty();
         }
-
-        Request actual = found.get();
-        Request actualizado = new Request(
-                actual.idSolicitud(),
-                dto.fechaSolicitud() == null ? actual.fechaSolicitud() : dto.fechaSolicitud(),
-                dto.motivo(),
-                dto.numeroIntegrantes(),
-                dto.prioridad() == null || dto.prioridad().isBlank() ? actual.prioridad() : dto.prioridad(),
-                actual.estado());
-        boolean reemplazado = pending.replaceIf(r -> r.idSolicitud() == id, actualizado)
-                || served.replaceIf(r -> r.idSolicitud() == id, actualizado);
-        return reemplazado ? Optional.of(actualizado) : Optional.empty();
+        int idSolicitud = siguiente.get();
+        if (!requests.asignar(idSolicitud, organization.idOrganizacion())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La solicitud ya fue asignada por otra organización");
+        }
+        try {
+            deliveries.crear(idSolicitud, organization.idOrganizacion());
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se pudo crear la entrega para esta solicitud", e);
+        }
+        return requests.buscarPorId(idSolicitud);
     }
 
-    // Removes the request from the queue or from the history
-    public boolean delete(int id) {
-        return pending.removeIf(r -> r.idSolicitud() == id)
-                || served.removeIf(r -> r.idSolicitud() == id);
+    @Transactional
+    public Request update(int idUsuario, String rol, int id, CreateRequestRequest datos) {
+        Request current = findById(idUsuario, rol, id);
+        requirePending(current);
+        try {
+            if (!requests.actualizar(id, datos)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Solo se pueden modificar solicitudes pendientes");
+            }
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Revisa los alimentos: alguno no existe o está repetido", e);
+        }
+        return requests.buscarPorId(id).orElseThrow();
+    }
+
+    @Transactional
+    public void delete(int idUsuario, String rol, int id) {
+        Request current = findById(idUsuario, rol, id);
+        requirePending(current);
+        if (!requests.eliminarPendiente(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Solo se pueden eliminar solicitudes pendientes");
+        }
+    }
+
+    private void requirePending(Request request) {
+        if (!"pendiente".equals(request.estado()) || request.idOrganizacion() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La solicitud ya fue asignada y no se puede modificar");
+        }
     }
 }

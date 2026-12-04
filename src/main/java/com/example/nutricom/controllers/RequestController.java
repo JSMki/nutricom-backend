@@ -1,12 +1,25 @@
 package com.example.nutricom.controllers;
 
 import com.example.nutricom.dto.CreateRequestRequest;
+import com.example.nutricom.dto.Mensaje;
+import com.example.nutricom.dto.UsuarioToken;
 import com.example.nutricom.models.Request;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.RequestService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
@@ -27,60 +40,53 @@ public class RequestController {
         return service.listPending();
     }
 
+    @GetMapping("/mine")
+    @RequiereRol(Roles.BENEFICIARIO)
+    public List<Request> listMine(@RequestAttribute("usuario") UsuarioToken usuario) {
+        return service.listMine(usuario.id());
+    }
+
     @GetMapping("/served")
     @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
-    public List<Request> listServed() {
-        return service.listServed();
+    public List<Request> listServed(@RequestAttribute("usuario") UsuarioToken usuario) {
+        return service.listServed(usuario.id(), usuario.role());
     }
 
     @GetMapping("/{id}")
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
-    public ResponseEntity<?> findById(@PathVariable int id) {
-        return service.findById(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(404)
-                        .body(Map.of("message", "Request " + id + " not found")));
+    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION, Roles.BENEFICIARIO})
+    public Request findById(@RequestAttribute("usuario") UsuarioToken usuario, @PathVariable int id) {
+        return service.findById(usuario.id(), usuario.role(), id);
     }
 
     @PostMapping
-    @RequiereRol({Roles.ADMIN, Roles.BENEFICIARIO})
-    public ResponseEntity<?> create(@RequestBody CreateRequestRequest dto) {
-        if (dto.motivo() == null || dto.motivo().isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "The field 'motivo' is required"));
-        }
-        return ResponseEntity.status(201).body(service.create(dto));
+    @ResponseStatus(HttpStatus.CREATED)
+    @RequiereRol(Roles.BENEFICIARIO)
+    public Request create(@RequestAttribute("usuario") UsuarioToken usuario,
+                          @Valid @RequestBody CreateRequestRequest datos) {
+        return service.create(usuario.id(), datos);
     }
 
     @PostMapping("/serve")
-    @RequiereRol({Roles.ADMIN, Roles.ORGANIZACION})
-    public ResponseEntity<?> serveNext() {
-        return service.serveNext()
+    @RequiereRol(Roles.ORGANIZACION)
+    public ResponseEntity<?> serveNext(@RequestAttribute("usuario") UsuarioToken usuario) {
+        return service.serveNext(usuario.id())
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(404)
-                        .body(Map.of("message", "There are no pending requests")));
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("message", "No hay solicitudes pendientes")));
     }
 
     @PutMapping("/{id}")
-    @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> update(@PathVariable int id, @RequestBody CreateRequestRequest dto) {
-        if (dto.motivo() == null || dto.motivo().isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "The field 'motivo' is required"));
-        }
-        return service.update(id, dto)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(404)
-                        .body(Map.of("message", "Request " + id + " not found")));
+    @RequiereRol({Roles.ADMIN, Roles.BENEFICIARIO})
+    public Request update(@RequestAttribute("usuario") UsuarioToken usuario,
+                         @PathVariable int id,
+                         @Valid @RequestBody CreateRequestRequest datos) {
+        return service.update(usuario.id(), usuario.role(), id, datos);
     }
 
     @DeleteMapping("/{id}")
-    @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<?> delete(@PathVariable int id) {
-        if (service.delete(id)) {
-            return ResponseEntity.ok(Map.of("message", "Request " + id + " was deleted"));
-        }
-        return ResponseEntity.status(404)
-                .body(Map.of("message", "Request " + id + " not found"));
+    @RequiereRol({Roles.ADMIN, Roles.BENEFICIARIO})
+    public Mensaje delete(@RequestAttribute("usuario") UsuarioToken usuario, @PathVariable int id) {
+        service.delete(usuario.id(), usuario.role(), id);
+        return new Mensaje("La solicitud " + id + " fue eliminada");
     }
 }
