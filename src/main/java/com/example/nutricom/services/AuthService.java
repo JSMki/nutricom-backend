@@ -5,11 +5,17 @@ import com.example.nutricom.dto.LoginResponse;
 import com.example.nutricom.dto.RegistroRequest;
 import com.example.nutricom.dto.UsuarioResponse;
 import com.example.nutricom.models.User;
+import com.example.nutricom.repositories.BeneficiaryRepository;
+import com.example.nutricom.repositories.CommerceRepository;
+import com.example.nutricom.repositories.OrganizationRepository;
 import com.example.nutricom.repositories.UsuarioRepository;
 import com.example.nutricom.security.Roles;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
@@ -23,13 +29,22 @@ public class AuthService {
 
     private final UsuarioRepository usuarios;
     private final JwtService jwt;
+    private final BeneficiaryRepository beneficiaries;
+    private final CommerceRepository commerces;
+    private final OrganizationRepository organizations;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public AuthService(UsuarioRepository usuarios, JwtService jwt) {
+    public AuthService(UsuarioRepository usuarios, JwtService jwt,
+                       BeneficiaryRepository beneficiaries, CommerceRepository commerces,
+                       OrganizationRepository organizations) {
         this.usuarios = usuarios;
         this.jwt = jwt;
+        this.beneficiaries = beneficiaries;
+        this.commerces = commerces;
+        this.organizations = organizations;
     }
 
+    @Transactional
     public UsuarioResponse registrar(RegistroRequest request) {
         String nombre = request.name().trim();
         String correo = request.email().trim().toLowerCase(Locale.ROOT);
@@ -48,8 +63,48 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email");
         }
 
-        User nuevo = usuarios.crear(nombre, correo, encoder.encode(password), null, "activo", rol);
-        return UsuarioResponse.de(nuevo);
+        validarPerfil(request, rol);
+        try {
+            User nuevo = usuarios.crear(nombre, correo, encoder.encode(password), null, "activo", rol);
+            crearPerfilSiSeSolicito(nuevo.idUsuario(), request, rol);
+            return UsuarioResponse.de(nuevo);
+        } catch (DuplicateKeyException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ya existe una cuenta o perfil asociado con esos datos", e);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Revisa los datos del perfil y sus relaciones", e);
+        }
+    }
+
+    private void validarPerfil(RegistroRequest request, String rol) {
+        int perfiles = (request.beneficiario() == null ? 0 : 1)
+                + (request.comercio() == null ? 0 : 1)
+                + (request.organizacion() == null ? 0 : 1);
+        if (perfiles > 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Solo se puede crear un perfil por registro");
+        }
+        if (perfiles == 0) {
+            return;
+        }
+        boolean coincide = (Roles.BENEFICIARIO.equals(rol) && request.beneficiario() != null)
+                || (Roles.COMERCIO.equals(rol) && request.comercio() != null)
+                || (Roles.ORGANIZACION.equals(rol) && request.organizacion() != null);
+        if (!coincide) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Los datos del perfil deben corresponder con el rol de la cuenta");
+        }
+    }
+
+    private void crearPerfilSiSeSolicito(int idUsuario, RegistroRequest request, String rol) {
+        if (Roles.BENEFICIARIO.equals(rol) && request.beneficiario() != null) {
+            beneficiaries.crearParaUsuario(idUsuario, request.beneficiario());
+        } else if (Roles.COMERCIO.equals(rol) && request.comercio() != null) {
+            commerces.crear(idUsuario, request.comercio());
+        } else if (Roles.ORGANIZACION.equals(rol) && request.organizacion() != null) {
+            organizations.crear(idUsuario, request.organizacion());
+        }
     }
 
     public LoginResponse login(LoginRequest request) {

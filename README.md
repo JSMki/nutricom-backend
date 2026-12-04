@@ -3,7 +3,9 @@
 
 Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios, organizaciones, comercios y perfiles de beneficiarios se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
+Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Sus módulos de cuentas, perfiles, catálogos, inventarios, recetas, donaciones, solicitudes y entregas usan PostgreSQL; la base de producción está alojada en Neon. Las colas FIFO se reconstruyen a partir de datos persistidos y no sustituyen a la base de datos.
+
+> Para el contrato vigente de rutas, roles, cuerpos JSON, relaciones de perfiles y flujos del frontend, consulta [FRONTEND_API.md](FRONTEND_API.md). Esa guía refleja la implementación actual; algunos ejemplos y secciones históricas de este README pueden no estar actualizados.
 
 ## Integrantes
 
@@ -85,10 +87,12 @@ El repositorio incluye la colección lista para importar en `Postman/NutriCom.po
 | `GET` | `/api/usuarios` | — | `200` con la lista |
 | `GET` | `/api/usuarios/{id}` | — | `200` con el usuario o `404` si no existe |
 | `POST` | `/api/usuarios` | JSON de creación | `201` con el usuario creado |
-| `PUT` | `/api/usuarios/{id}` | JSON con los datos actualizados | `200` con el usuario o `404` si no existe |
+| `PUT` | `/api/usuarios/{id}` | Datos completos de la cuenta; `password` opcional | `200` con el usuario o `404` si no existe |
 | `DELETE` | `/api/usuarios/{id}` | — | `200` con mensaje o `404` si no existe |
 
 Estas rutas requieren un token de administrador. Los usuarios se leen y guardan en PostgreSQL; al crearlos se asigna `beneficiario` por defecto o se puede indicar `rol` (`beneficiario`, `comercio`, `organizacion` o `admin`). El rol debe existir y estar activo en `roles`. El correo se guarda en minúsculas y debe ser único. Si un usuario tiene registros relacionados, la base impide borrarlo y la API responde `409`.
+
+`PUT /api/usuarios/{id}` reemplaza los datos de la cuenta, por lo que requiere `nombreUsuario`, `correo` y `estado`. `telefono` y `rol` conservan la validación y el comportamiento actuales. `password` puede omitirse o enviarse como `""` para conservar la contraseña; si se envía una nueva, debe tener entre 6 y 72 caracteres y se almacena con BCrypt. No envíes `contrasenaHash`; la API no expone el hash en sus respuestas.
 
 Ejemplo para `POST /api/usuarios`:
 
@@ -103,7 +107,45 @@ Ejemplo para `POST /api/usuarios`:
 }
 ```
 
-El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
+Ejemplo para `PUT /api/usuarios/{id}` sin cambiar la contraseña:
+
+```json
+{
+  "nombreUsuario": "maria",
+  "correo": "maria@example.com",
+  "telefono": "555-9876",
+  "estado": "activo",
+  "rol": "beneficiario"
+}
+```
+
+El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables (`beneficiario`, `comercio`, `organizacion`) y también cifra la contraseña.
+
+El registro público permite dos flujos:
+
+1. **Cuenta básica:** envía `name`, `email`, `password` y opcionalmente `role`. Se crea solo la cuenta; si no se manda `role`, queda como `beneficiario`. El perfil se puede completar después con el endpoint del rol.
+2. **Cuenta y perfil en una operación:** además de los campos de cuenta, envía exactamente un objeto `beneficiario`, `comercio` u `organizacion` que corresponda al rol. La cuenta y el perfil se guardan en una transacción: si falla el perfil, tampoco queda creada la cuenta.
+
+Ejemplo de registro completo de beneficiario:
+
+```json
+{
+  "name": "Ana Torres",
+  "email": "ana@example.com",
+  "password": "Prueba2026",
+  "role": "beneficiario",
+  "beneficiario": {
+    "numeroIntegrantes": 4,
+    "colonia": "Centro",
+    "calle": "Reforma",
+    "numero": "25"
+  }
+}
+```
+
+Para registrar comercio, usa `"role": "comercio"` y `"comercio": { "nombreComercial": "Abarrotes Ana", "tipoComercio": "Abarrotes" }`. Para organización, usa `"role": "organizacion"` y `"organizacion": { "nombreOrganizacion": "Comedor Ana", "tipoOrganizacion": "Comedor comunitario", "responsable": "Ana Torres" }`; la organización queda en estado pendiente de validación.
+
+También se puede crear una cuenta básica y asignarle un rol después. Un administrador puede usar `PATCH /api/usuarios/{id}/rol` con `{"rol":"comercio"}` (también admite `beneficiario`, `organizacion` o `admin`). Por seguridad, solo admin puede hacerlo y solo si la cuenta aún no tiene un perfil enlazado. Después de asignar el rol, el usuario inicia sesión de nuevo y completa su perfil con `POST /api/beneficiarios`, `POST /api/commerces` o `POST /api/organizaciones`. El cambio de rol no crea el perfil.
 
 ### Organizaciones — `/api/organizaciones`
 
@@ -353,9 +395,9 @@ Ejemplo para `POST /api/foods` o `PUT /api/foods/{id}`:
 2. Ejecuta `GET /api/commerces/1/donations` para ver las donaciones del Mercado Hidalgo.
 3. Registra una donación con `POST /api/donations` usando `"idComercio": 1`.
 4. Vuelve a ejecutar `GET /api/commerces/1/donations`: la nueva donación aparece en la lista.
-   **Datos en memoria**
+   **Persistencia**
 
-   Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados o eliminados no se conservan al reiniciar la aplicación. Usuarios, organizaciones, comercios, beneficiarios, solicitudes, alimentos solicitados y entregas se guardan en PostgreSQL y sí persisten.
+   Los módulos de negocio actuales guardan sus datos en PostgreSQL. Las estructuras FIFO se usan para procesar elementos pendientes y se reconstruyen desde la base; no son el almacenamiento de los registros.
 
 ## Estructuras de datos
 
@@ -363,8 +405,7 @@ Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/
 
 | Estructura | Uso |
 |---|---|
-| `SinglyLinkedList` | Donaciones, comercios y alimentos de los módulos que aún usan memoria |
-| `Queue` | Organizaciones que esperan validación |
+| `Queue` | Procesamiento FIFO de organizaciones pendientes y reclamos de donaciones, reconstruido desde PostgreSQL |
 
 ## Estructura del proyecto
 
