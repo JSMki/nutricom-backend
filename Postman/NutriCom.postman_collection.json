@@ -1650,6 +1650,491 @@
           }
         ]
       }
+    },
+    {
+      "name": "Beneficiarios",
+      "item": [
+        {
+          "name": "Catálogos de preferencias y alergias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/catalogos",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "catalogos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mi perfil (beneficiario)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mis preferencias alimentarias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia/preferencias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia", "preferencias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reemplazar mis preferencias alimentarias",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferencias\": [\n    {\n      \"idTipoPreferencia\": 1,\n      \"descripcion\": \"Evita alimentos muy condimentados\",\n      \"observaciones\": \"Preferencia familiar\"\n    }\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia/preferencias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia", "preferencias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mis alergias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia/alergias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia", "alergias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reemplazar mis alergias",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alergias\": [1, 3]\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia/alergias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia", "alergias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear mi perfil (beneficiario)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idBeneficiario', pm.response.json().idBeneficiario);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mi perfil (beneficiario)",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBeneficiario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroIntegrantes\": 5,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/mia",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "mia"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar beneficiario sin cuenta (organización)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('idBeneficiario', pm.response.json().idBeneficiario);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura\",\n  \"apellido\": \"Méndez\",\n  \"apellidoMaterno\": \"Ruiz\",\n  \"telefono\": \"555-1234\",\n  \"correo\": \"laura@example.com\",\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Beneficiarios registrados por mi organización",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar preferencias de beneficiario registrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/preferencias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "preferencias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar preferencias de beneficiario registrado",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferencias\": [\n    {\n      \"idTipoPreferencia\": 1,\n      \"descripcion\": \"Evita alimentos muy condimentados\",\n      \"observaciones\": \"Preferencia familiar\"\n    }\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/preferencias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "preferencias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar alergias de beneficiario registrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/alergias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "alergias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar alergias de beneficiario registrado",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alergias\": [1, 3]\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/alergias",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "alergias"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar beneficiario registrado por mi organización",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrganizacion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura\",\n  \"apellido\": \"Méndez\",\n  \"apellidoMaterno\": \"Ruiz\",\n  \"telefono\": \"555-1234\",\n  \"correo\": \"laura@example.com\",\n  \"numeroIntegrantes\": 5,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar beneficiarios (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar beneficiario por ID (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/{{idBeneficiario}}",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "{{idBeneficiario}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar beneficiario (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{Url}}/beneficiarios/{{idBeneficiario}}",
+              "host": ["{{Url}}"],
+              "path": ["beneficiarios", "{{idBeneficiario}}"]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -1670,7 +2155,15 @@
       "value": ""
     },
     {
+      "key": "tokenBeneficiario",
+      "value": ""
+    },
+    {
       "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "idBeneficiario",
       "value": ""
     }
   ]
