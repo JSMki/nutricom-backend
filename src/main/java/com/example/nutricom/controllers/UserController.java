@@ -1,7 +1,8 @@
 package com.example.nutricom.controllers;
 
-import com.example.nutricom.dto.CreateUserRequest;
 import com.example.nutricom.dto.CambiarRolRequest;
+import com.example.nutricom.dto.CreateUserRequest;
+import com.example.nutricom.dto.UpdateUserRequest;
 import com.example.nutricom.models.User;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
@@ -46,7 +47,7 @@ public class UserController {
 
     @PutMapping("/{id}")
     @RequiereRol(Roles.ADMIN)
-    public ResponseEntity<User> actualizar(@PathVariable int id, @Valid @RequestBody CreateUserRequest request) {
+    public ResponseEntity<User> actualizar(@PathVariable int id, @Valid @RequestBody UpdateUserRequest request) {
         return ResponseEntity.ok(service.updateUser(id, request));
     }
 

@@ -157,7 +157,7 @@ No envíes más de un objeto de perfil, ni un perfil que no corresponda al rol. 
 
 ### Administrar cuentas
 
-Los endpoints de `/usuarios` son para administración de cuentas, no para crear los perfiles de beneficiario/comercio/organización. `POST /usuarios` puede crear una cuenta (incluido un administrador) y no crea un perfil. `PATCH /usuarios/{id}/rol` cambia el rol solo si la cuenta todavía no tiene perfil; cambiar el rol no crea un perfil. `PUT /usuarios/{id}` actualiza la cuenta completa y requiere enviar nuevamente `password`; no es un PATCH parcial.
+Los endpoints de `/usuarios` son para administración de cuentas, no para crear los perfiles de beneficiario/comercio/organización. `POST /usuarios` puede crear una cuenta (incluido un administrador) y no crea un perfil. `PATCH /usuarios/{id}/rol` cambia el rol solo si la cuenta todavía no tiene perfil; cambiar el rol no crea un perfil. `PUT /usuarios/{id}` actualiza la cuenta completa (no es un PATCH parcial). `password` es opcional: si se omite o se envía como cadena vacía, se conserva la contraseña actual; si se envía una nueva, debe tener entre 6 y 72 caracteres.
 
 ## 3. Contratos y rutas
 
@@ -187,11 +187,11 @@ Todas estas rutas requieren `admin`.
 | `GET /usuarios` | Lista de cuentas. |
 | `GET /usuarios/{id}` | Una cuenta; `404` si no existe. |
 | `POST /usuarios` | Crea cuenta; `201`. |
-| `PUT /usuarios/{id}` | Actualiza cuenta; `200`. Envía el DTO completo de creación, incluida `password`. |
+| `PUT /usuarios/{id}` | Actualiza cuenta; `200`. Envía todos los campos de la cuenta; `password` es opcional y, si no está vacío, debe tener entre 6 y 72 caracteres. |
 | `PATCH /usuarios/{id}/rol` | Body `{"rol":"comercio"}`; actualiza el rol si no existe perfil asociado. `409` si ya tiene perfil. |
 | `DELETE /usuarios/{id}` | Elimina cuenta; `409` si hay registros relacionados. |
 
-Body para `POST` y `PUT`:
+Body para `POST` (la contraseña es obligatoria):
 
 ```json
 {
@@ -204,7 +204,9 @@ Body para `POST` y `PUT`:
 }
 ```
 
-`estado` es obligatorio para este DTO. `rol` puede omitirse al crear y entonces usa `beneficiario`; al actualizar, si se omite, conserva el rol existente. La contraseña se guarda como hash BCrypt. La respuesta no expone el hash.
+Para `PUT`, envía los campos de la cuenta pero puedes omitir `password` o enviarlo como `""` para conservar la contraseña actual. Incluye una contraseña de 6 a 72 caracteres solo cuando quieras cambiarla. El campo `contrasenaHash` no forma parte del contrato ni debe enviarse.
+
+`estado` es obligatorio para ambos DTO. `rol` puede omitirse al crear y entonces usa `beneficiario`; al actualizar, si se omite, conserva el rol existente. La contraseña se guarda como hash BCrypt al crear la cuenta o cuando se cambia. La respuesta no expone el hash.
 
 ### Beneficiarios — `/beneficiarios`
 

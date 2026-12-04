@@ -91,7 +91,8 @@ public class UsuarioRepository {
                               String telefono, String estado, String rol) {
         String sql = """
                 UPDATE usuarios
-                SET nombre_usuario = ?, correo = ?, contrasena_hash = ?, telefono = ?, estado = ?,
+                SET nombre_usuario = ?, correo = ?, contrasena_hash = COALESCE(?, contrasena_hash),
+                    telefono = ?, estado = ?,
                     id_rol = (SELECT id_rol FROM roles WHERE nombre_rol = ?)
                 WHERE id_usuario = ?
                 """;

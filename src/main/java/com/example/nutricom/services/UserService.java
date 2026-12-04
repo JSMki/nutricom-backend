@@ -1,6 +1,7 @@
 package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateUserRequest;
+import com.example.nutricom.dto.UpdateUserRequest;
 import com.example.nutricom.dto.CambiarRolRequest;
 import com.example.nutricom.models.User;
 import com.example.nutricom.repositories.UsuarioRepository;
@@ -52,7 +53,7 @@ public class UserService {
         }
     }
 
-    public User updateUser(int id, CreateUserRequest request) {
+    public User updateUser(int id, UpdateUserRequest request) {
         if (usuarios.buscarPorId(id).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
         }
@@ -63,8 +64,12 @@ public class UserService {
         String rol = normalizarRol(request.rol(), usuarioActual.rol());
         validarRol(rol);
 
+        String contrasenaHash = request.password() == null || request.password().isEmpty()
+                ? null
+                : encoder.encode(request.password());
+
         try {
-            usuarios.actualizar(id, request.nombreUsuario().trim(), correo, encoder.encode(request.password()),
+            usuarios.actualizar(id, request.nombreUsuario().trim(), correo, contrasenaHash,
                     request.telefono(), request.estado().trim().toLowerCase(Locale.ROOT), rol);
         } catch (DuplicateKeyException e) {
             throw correoDuplicado(e);
