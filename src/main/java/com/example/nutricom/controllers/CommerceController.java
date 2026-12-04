@@ -7,6 +7,8 @@ import com.example.nutricom.models.Commerce;
 import com.example.nutricom.security.RequiereRol;
 import com.example.nutricom.security.Roles;
 import com.example.nutricom.services.CommerceService;
+import com.example.nutricom.models.Donation;
+import com.example.nutricom.services.DonationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,9 +29,11 @@ import java.util.List;
 public class CommerceController {
 
     private final CommerceService service;
+    private final DonationService donationService;
 
-    public CommerceController(CommerceService service) {
+    public CommerceController(CommerceService service, DonationService donationService) {
         this.service = service;
+        this.donationService = donationService;
     }
 
     // Lista de comercios: cualquier cuenta con sesión
@@ -62,6 +66,11 @@ public class CommerceController {
     @GetMapping("/{id}")
     public Commerce findById(@PathVariable int id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/donations")
+    public List<Donation> findDonations(@PathVariable int id) {
+        return donationService.findByCommerce(id);
     }
 
     @DeleteMapping("/{id}")
