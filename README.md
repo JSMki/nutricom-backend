@@ -103,7 +103,33 @@ Ejemplo para `POST /api/usuarios`:
 }
 ```
 
-El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
+El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables (`beneficiario`, `comercio`, `organizacion`) y también cifra la contraseña.
+
+El registro público permite dos flujos:
+
+1. **Cuenta básica:** envía `name`, `email`, `password` y opcionalmente `role`. Se crea solo la cuenta; si no se manda `role`, queda como `beneficiario`. El perfil se puede completar después con el endpoint del rol.
+2. **Cuenta y perfil en una operación:** además de los campos de cuenta, envía exactamente un objeto `beneficiario`, `comercio` u `organizacion` que corresponda al rol. La cuenta y el perfil se guardan en una transacción: si falla el perfil, tampoco queda creada la cuenta.
+
+Ejemplo de registro completo de beneficiario:
+
+```json
+{
+  "name": "Ana Torres",
+  "email": "ana@example.com",
+  "password": "Prueba2026",
+  "role": "beneficiario",
+  "beneficiario": {
+    "numeroIntegrantes": 4,
+    "colonia": "Centro",
+    "calle": "Reforma",
+    "numero": "25"
+  }
+}
+```
+
+Para registrar comercio, usa `"role": "comercio"` y `"comercio": { "nombreComercial": "Abarrotes Ana", "tipoComercio": "Abarrotes" }`. Para organización, usa `"role": "organizacion"` y `"organizacion": { "nombreOrganizacion": "Comedor Ana", "tipoOrganizacion": "Comedor comunitario", "responsable": "Ana Torres" }`; la organización queda en estado pendiente de validación.
+
+También se puede crear una cuenta básica y asignarle un rol después. Un administrador puede usar `PATCH /api/usuarios/{id}/rol` con `{"rol":"comercio"}` (también admite `beneficiario`, `organizacion` o `admin`). Por seguridad, solo admin puede hacerlo y solo si la cuenta aún no tiene un perfil enlazado. Después de asignar el rol, el usuario inicia sesión de nuevo y completa su perfil con `POST /api/beneficiarios`, `POST /api/commerces` o `POST /api/organizaciones`. El cambio de rol no crea el perfil.
 
 ### Organizaciones — `/api/organizaciones`
 

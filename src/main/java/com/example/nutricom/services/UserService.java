@@ -1,6 +1,7 @@
 package com.example.nutricom.services;
 
 import com.example.nutricom.dto.CreateUserRequest;
+import com.example.nutricom.dto.CambiarRolRequest;
 import com.example.nutricom.models.User;
 import com.example.nutricom.repositories.UsuarioRepository;
 import com.example.nutricom.security.Roles;
@@ -68,6 +69,20 @@ public class UserService {
         } catch (DuplicateKeyException e) {
             throw correoDuplicado(e);
         }
+        return usuarios.buscarPorId(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+    }
+
+    public User assignRole(int id, CambiarRolRequest request) {
+        User usuario = usuarios.buscarPorId(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        String rol = normalizarRol(request.rol(), usuario.rol());
+        validarRol(rol);
+        if (usuarios.tienePerfil(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se puede cambiar el rol porque el usuario ya tiene un perfil asociado");
+        }
+        usuarios.actualizarRol(id, rol);
         return usuarios.buscarPorId(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }

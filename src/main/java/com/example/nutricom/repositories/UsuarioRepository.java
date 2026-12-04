@@ -63,6 +63,19 @@ public class UsuarioRepository {
         return jdbc.queryForObject(sql, Integer.class, rol) > 0;
     }
 
+    public boolean tienePerfil(int idUsuario) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1 FROM beneficiarios WHERE id_usuario = ?
+                    UNION ALL
+                    SELECT 1 FROM comercios WHERE id_usuario = ?
+                    UNION ALL
+                    SELECT 1 FROM organizaciones WHERE id_usuario = ?
+                )
+                """;
+        return Boolean.TRUE.equals(jdbc.queryForObject(sql, Boolean.class, idUsuario, idUsuario, idUsuario));
+    }
+
     public User crear(String nombre, String correo, String contrasenaHash, String telefono, String estado, String rol) {
         String sql = """
                 INSERT INTO usuarios (nombre_usuario, correo, contrasena_hash, telefono, estado, id_rol)
@@ -83,6 +96,14 @@ public class UsuarioRepository {
                 WHERE id_usuario = ?
                 """;
         return jdbc.update(sql, nombre, correo, contrasenaHash, telefono, estado, rol, id) > 0;
+    }
+
+    public boolean actualizarRol(int id, String rol) {
+        return jdbc.update("""
+                UPDATE usuarios
+                SET id_rol = (SELECT id_rol FROM roles WHERE nombre_rol = ? AND estado = 'activo')
+                WHERE id_usuario = ?
+                """, rol, id) > 0;
     }
 
     public boolean eliminar(int id) {
