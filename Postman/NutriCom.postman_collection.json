@@ -1136,54 +1136,661 @@
       "name": "Food",
       "item": [
         {
-          "name": "listado alimentos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{Url}}/foods",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "foods"
-              ]
+          "name": "0.1 login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
             }
-          },
-          "response": []
-        },
-        {
-          "name": "buscar alimento",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{Url}}/foods/1",
-              "host": [
-                "{{Url}}"
-              ],
-              "path": [
-                "foods",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "crear alimento",
+          ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombreAlimento\": \"Arroz\",\r\n  \"descripcion\": \"Cereal en grano\",\r\n  \"unidadMedida\": \"kg\",\r\n  \"caloriasPorPorcion\": 205,\r\n  \"proteinas\": 4.3,\r\n  \"carbohidratos\": 45,\r\n  \"grasas\": 0.4,\r\n  \"estado\": \"activo\"\r\n}",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.2 registrar cuenta de comercio (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marta Domínguez\",\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.3 login comercio (guarda tokenDonador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenDonador', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.4 crear el comercio (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comercio creado o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Abarrotes Doña Marta\",\n  \"razonSocial\": \"Marta Domínguez Ortiz\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"direccion\": \"5 de Mayo 214\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista unidades (guarda idUnidadPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json();",
+                  "pm.test('hay unidades en el catálogo', () => pm.expect(u.length).to.be.above(0));",
+                  "pm.collectionVariables.set('idUnidadPrueba', u[0].idUnidad);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/units",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "units"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista unidades sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/units",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "units"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear categoría (guarda idCategoriaPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 categoría creada', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json();",
+                  "pm.test('entra activa y sin alimentos', () => { pm.expect(c.estado).to.eql('activo'); pm.expect(c.totalAlimentos).to.eql(0); });",
+                  "pm.collectionVariables.set('idCategoriaPrueba', c.idCategoria);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"Prueba {{$timestamp}}\",\n  \"descripcion\": \"Categoría creada desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear categoría sin nombre (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 nombre obligatorio', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"\",\n  \"descripcion\": \"Sin nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear categoría con estado inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 activo o inactivo', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"Prueba estado {{$timestamp}}\",\n  \"estado\": \"borrada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear categoría con nombre repetido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya existe (UNIQUE)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"Frutas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear categoría siendo comercio (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"Prueba comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista categorías (con total de alimentos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cada una trae totalAlimentos', () => pm.response.json().forEach(c => pm.expect(c.totalAlimentos).to.be.a('number')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar categoría por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/{{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "{{idCategoriaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar categoría inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('guardó la descripción', () => pm.expect(pm.response.json().descripcion).to.eql('Editada desde Postman'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/categories/{{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "{{idCategoriaPrueba}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCategoria\": \"Prueba editada {{$timestamp}}\",\n  \"descripcion\": \"Editada desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento (guarda idAlimentoPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 alimento creado', () => pm.response.to.have.status(201));",
+                  "const a = pm.response.json();",
+                  "pm.test('trae su categoría y su unidad', () => { pm.expect(a.idCategoria).to.eql(Number(pm.collectionVariables.get('idCategoriaPrueba'))); pm.expect(a.nombreUnidad).to.be.a('string'); });",
+                  "pm.test('entra activo', () => pm.expect(a.estado).to.eql('activo'));",
+                  "pm.collectionVariables.set('idAlimentoPrueba', a.idAlimento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{Url}}/foods",
               "host": [
@@ -1192,32 +1799,784 @@
               "path": [
                 "foods"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
         },
         {
-          "name": "Actualizar alimento",
+          "name": "crear alimento sin nombre (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 nombre obligatorio', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "PUT",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombreAlimento\": \"Arroz\",\r\n  \"descripcion\": \"Cereal en grano\",\r\n  \"unidadMedida\": \"kg\",\r\n  \"caloriasPorPorcion\": 205,\r\n  \"proteinas\": 4.3,\r\n  \"carbohidratos\": 45,\r\n  \"grasas\": 0.4,\r\n  \"estado\": \"activo\"\r\n}",
+              "raw": "{\n  \"nombreAlimento\": \"\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento sin categoría (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 categoría obligatoria', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": null,\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento con categoría inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 la categoría no existe', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": 999999,\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento con unidad inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 la unidad no existe', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": 999999,\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento con calorías negativas (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 no pueden ser negativas', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": -10,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear alimento siendo comercio (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista alimentos (comercio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{Url}}/foods/3",
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista alimentos activos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('solo activos', () => pm.response.json().forEach(a => pm.expect(a.estado).to.eql('activo')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods?estado=activo",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "activo"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alimentos de la categoría de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae 1 alimento', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods?idCategoria={{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ],
+              "query": [
+                {
+                  "key": "idCategoria",
+                  "value": "{{idCategoriaPrueba}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "alimentos de una categoría inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 la categoría no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods?idCategoria=999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ],
+              "query": [
+                {
+                  "key": "idCategoria",
+                  "value": "999999"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar alimento por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "foods",
-                "3"
+                "{{idAlimentoPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar alimento inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar alimento (marcarlo inactivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda inactivo', () => pm.expect(pm.response.json().estado).to.eql('inactivo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoPrueba}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Ya no se recibe\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3,\n  \"estado\": \"inactivo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar alimento sin mandar estado (se conserva)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('sigue inactivo', () => pm.expect(pm.response.json().estado).to.eql('inactivo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoPrueba}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Avena en hojuelas\",\n  \"descripcion\": \"Avena natural a granel\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}},\n  \"caloriasPorcion\": 150,\n  \"proteinas\": 5,\n  \"carbohidratos\": 27,\n  \"grasas\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "la categoría ya cuenta 1 alimento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('totalAlimentos = 1', () => pm.expect(pm.response.json().totalAlimentos).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/{{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "{{idCategoriaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar categoría con alimentos (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 tiene alimentos (llave foránea)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/{{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "{{idCategoriaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar alimento siendo comercio (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo admin', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el comercio dona el alimento de prueba (guarda idDonacionAlimento)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 donación creada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idDonacionAlimento', pm.response.json().idDonacion);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/donations",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Donación para probar alimentos\",\n  \"detalles\": [\n    {\n      \"idAlimento\": {{idAlimentoPrueba}},\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar alimento que está en una donación (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya se usa (llave foránea)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el comercio elimina esa donación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/donations/{{idDonacionAlimento}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "donations",
+                "{{idDonacionAlimento}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDonador}}",
+                  "type": "string"
+                }
               ]
             }
           },
@@ -1225,18 +2584,149 @@
         },
         {
           "name": "eliminar alimento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminado'));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{Url}}/foods/4",
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
               "host": [
                 "{{Url}}"
               ],
               "path": [
                 "foods",
-                "4"
+                "{{idAlimentoPrueba}}"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "buscar alimento eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 ya no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar categoría (ya sin alimentos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/{{idCategoriaPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "{{idCategoriaPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar categoría inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lista alimentos sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "response": []
@@ -1247,11 +2737,12 @@
         "bearer": [
           {
             "key": "token",
-            "value": "{{token}}",
+            "value": "{{tokenAdmin}}",
             "type": "string"
           }
         ]
-      }
+      },
+      "description": "Alimentos, categorías y unidades conectados a Neon (/api/foods, /api/categories, /api/units).\n\nCorre la carpeta completa de arriba hacia abajo (o con el Runner). Las 0.x preparan los tokens: el admin y un comercio (Abarrotes Doña Marta, la misma cuenta que usa Donation). Crea una categoría y un alimento de prueba y al final los borra, así que se puede correr varias veces.\n\nPor defecto usa tokenAdmin; las de comercio usan tokenDonador."
     },
     {
       "name": "Donation",
@@ -4232,8 +5723,13 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/catalogos",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "catalogos"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "catalogos"
+              ]
             }
           },
           "response": []
@@ -4255,8 +5751,13 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia"
+              ]
             }
           },
           "response": []
@@ -4278,8 +5779,14 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia/preferencias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia", "preferencias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia",
+                "preferencias"
+              ]
             }
           },
           "response": []
@@ -4288,7 +5795,12 @@
           "name": "Reemplazar mis preferencias alimentarias",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4302,12 +5814,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"preferencias\": [\n    {\n      \"idTipoPreferencia\": 1,\n      \"descripcion\": \"Evita alimentos muy condimentados\",\n      \"observaciones\": \"Preferencia familiar\"\n    }\n  ]\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia/preferencias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia", "preferencias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia",
+                "preferencias"
+              ]
             }
           },
           "response": []
@@ -4329,8 +5851,14 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia/alergias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia", "alergias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia",
+                "alergias"
+              ]
             }
           },
           "response": []
@@ -4339,7 +5867,12 @@
           "name": "Reemplazar mis alergias",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4353,12 +5886,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"alergias\": [1, 3]\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia/alergias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia", "alergias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia",
+                "alergias"
+              ]
             }
           },
           "response": []
@@ -4380,7 +5923,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4394,12 +5942,20 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios"
+              ]
             }
           },
           "response": []
@@ -4408,7 +5964,12 @@
           "name": "Actualizar mi perfil (beneficiario)",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4422,12 +5983,21 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"numeroIntegrantes\": 5,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/mia",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "mia"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "mia"
+              ]
             }
           },
           "response": []
@@ -4449,7 +6019,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4463,12 +6038,20 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Laura\",\n  \"apellido\": \"Méndez\",\n  \"apellidoMaterno\": \"Ruiz\",\n  \"telefono\": \"555-1234\",\n  \"correo\": \"laura@example.com\",\n  \"numeroIntegrantes\": 4,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios"
+              ]
             }
           },
           "response": []
@@ -4490,8 +6073,13 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados"
+              ]
             }
           },
           "response": []
@@ -4513,8 +6101,15 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/preferencias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "preferencias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados",
+                "{{idBeneficiario}}",
+                "preferencias"
+              ]
             }
           },
           "response": []
@@ -4523,7 +6118,12 @@
           "name": "Actualizar preferencias de beneficiario registrado",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4537,12 +6137,23 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"preferencias\": [\n    {\n      \"idTipoPreferencia\": 1,\n      \"descripcion\": \"Evita alimentos muy condimentados\",\n      \"observaciones\": \"Preferencia familiar\"\n    }\n  ]\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/preferencias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "preferencias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados",
+                "{{idBeneficiario}}",
+                "preferencias"
+              ]
             }
           },
           "response": []
@@ -4564,8 +6175,15 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/alergias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "alergias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados",
+                "{{idBeneficiario}}",
+                "alergias"
+              ]
             }
           },
           "response": []
@@ -4574,7 +6192,12 @@
           "name": "Actualizar alergias de beneficiario registrado",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4588,12 +6211,23 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"alergias\": [1, 3]\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}/alergias",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}", "alergias"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados",
+                "{{idBeneficiario}}",
+                "alergias"
+              ]
             }
           },
           "response": []
@@ -4602,7 +6236,12 @@
           "name": "Actualizar beneficiario registrado por mi organización",
           "request": {
             "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -4616,12 +6255,22 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Laura\",\n  \"apellido\": \"Méndez\",\n  \"apellidoMaterno\": \"Ruiz\",\n  \"telefono\": \"555-1234\",\n  \"correo\": \"laura@example.com\",\n  \"numeroIntegrantes\": 5,\n  \"colonia\": \"Centro\",\n  \"calle\": \"Reforma\",\n  \"numero\": \"25\",\n  \"direccion\": \"Reforma 25, Centro\"\n}",
-              "options": {"raw": {"language": "json"}}
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/registrados/{{idBeneficiario}}",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "registrados", "{{idBeneficiario}}"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "registrados",
+                "{{idBeneficiario}}"
+              ]
             }
           },
           "response": []
@@ -4643,8 +6292,12 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios"
+              ]
             }
           },
           "response": []
@@ -4666,8 +6319,13 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/{{idBeneficiario}}",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "{{idBeneficiario}}"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "{{idBeneficiario}}"
+              ]
             }
           },
           "response": []
@@ -4689,8 +6347,1999 @@
             },
             "url": {
               "raw": "{{Url}}/beneficiarios/{{idBeneficiario}}",
-              "host": ["{{Url}}"],
-              "path": ["beneficiarios", "{{idBeneficiario}}"]
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "beneficiarios",
+                "{{idBeneficiario}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "description": "Inventarios y lotes conectados a Neon (/api/inventories y /api/lots).\n\nCorre la carpeta completa de arriba hacia abajo (o con el Runner). Las 0.x preparan un comercio, una organización y dos alimentos de prueba; al final se borra todo lo que se creó, así que se puede correr varias veces.\n\nReglas que prueba: el dueño sale del token (comercio u organización), la cantidad del inventario es la suma de sus lotes, los lotes salen en orden de caducidad y el número L-001 se genera solo.\n\nPor defecto usa tokenDonador (comercio); las de organización usan tokenOrgA y las de admin tokenAdmin.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenDonador}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "0.1 registrar cuenta de comercio (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marta Domínguez\",\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.2 login comercio (guarda tokenDonador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenDonador', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marta.dominguez@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.3 crear el comercio (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('comercio creado o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/commerces",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "commerces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreComercial\": \"Abarrotes Doña Marta\",\n  \"razonSocial\": \"Marta Domínguez Ortiz\",\n  \"tipoComercio\": \"Tienda de abarrotes\",\n  \"direccion\": \"5 de Mayo 214\",\n  \"colonia\": \"Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.4 registrar cuenta de organización (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cuenta creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laura Ríos\",\n  \"email\": \"laura.rios@gmail.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"organizacion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.5 login organización (guarda tokenOrgA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenOrgA', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"laura.rios@gmail.com\",\n  \"password\": \"Prueba2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.6 crear la organización (201, o 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('organización creada o ya existía', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/organizaciones",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreOrganizacion\": \"Banco de Alimentos Esperanza\",\n  \"tipoOrganizacion\": \"Banco de alimentos\",\n  \"responsable\": \"Laura Ríos\",\n  \"direccion\": \"Reforma 710, Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.7 login admin (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia.castillo@gmail.com\",\n  \"password\": \"Admin2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.8 categorías (guarda idCategoriaPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idCategoriaPrueba', pm.response.json()[0].idCategoria);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/categories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.9 unidades (guarda idUnidadPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('idUnidadPrueba', pm.response.json()[0].idUnidad);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/units",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "units"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.10 admin crea el alimento A de prueba (guarda idAlimentoInvA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 alimento creado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idAlimentoInvA', pm.response.json().idAlimento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Inventario A {{$timestamp}}\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "0.11 admin crea el alimento B de prueba (guarda idAlimentoInvB)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 alimento creado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('idAlimentoInvB', pm.response.json().idAlimento);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/foods",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreAlimento\": \"Inventario B {{$timestamp}}\",\n  \"idCategoria\": {{idCategoriaPrueba}},\n  \"idUnidad\": {{idUnidadPrueba}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario (guarda idInventarioPrueba)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 inventario creado', () => pm.response.to.have.status(201));",
+                  "const i = pm.response.json();",
+                  "pm.test('es del comercio y no de una organización', () => { pm.expect(i.idComercio).to.be.a('number'); pm.expect(i.idOrganizacion).to.eql(null); });",
+                  "pm.test('empieza disponible, en 0 y sin lotes', () => { pm.expect(i.estado).to.eql('disponible'); pm.expect(Number(i.cantidadDisponible)).to.eql(0); pm.expect(i.totalLotes).to.eql(0); });",
+                  "pm.collectionVariables.set('idInventarioPrueba', i.idInventario);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvA}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario del mismo alimento (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya tienes ese alimento', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvA}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario con alimento inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 el alimento no existe', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario sin alimento (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 alimento obligatorio', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario con estado inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 estado inválido', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvB}},\n  \"estado\": \"lleno\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear inventario siendo admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 solo comercio u organización', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvB}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "la organización crea su inventario del mismo alimento (guarda idInventarioOrg)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 cada dueño tiene el suyo', () => pm.response.to.have.status(201));",
+                  "pm.test('es de la organización', () => { pm.expect(pm.response.json().idOrganizacion).to.be.a('number'); pm.expect(pm.response.json().idComercio).to.eql(null); });",
+                  "pm.collectionVariables.set('idInventarioOrg', pm.response.json().idInventario);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvA}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mis inventarios (comercio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(i => i.idInventario);",
+                  "pm.test('incluye el mío y no el de la organización', () => { pm.expect(ids).to.include(Number(pm.collectionVariables.get('idInventarioPrueba'))); pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('idInventarioOrg'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver mi inventario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver el inventario de la organización (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no es tuyo', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioOrg}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioOrg}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver inventario inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar inventario (por agotarse)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cambió el estado', () => pm.expect(pm.response.json().estado).to.eql('por agotarse'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAlimento\": {{idAlimentoInvA}},\n  \"estado\": \"por agotarse\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote sin número (genera L-001, guarda idLote1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 lote creado', () => pm.response.to.have.status(201));",
+                  "const l = pm.response.json();",
+                  "pm.test('número generado', () => pm.expect(l.numeroLote).to.eql('L-001'));",
+                  "pm.test('actual = inicial (10) y vigente', () => { pm.expect(Number(l.cantidadActual)).to.eql(10); pm.expect(l.aviso).to.eql('Vigente'); });",
+                  "pm.collectionVariables.set('idLote1', l.idLote);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote caducado (guarda idLote2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 lote creado', () => pm.response.to.have.status(201));",
+                  "const l = pm.response.json();",
+                  "pm.test('aviso Caducado y días negativos', () => { pm.expect(l.aviso).to.eql('Caducado'); pm.expect(l.diasParaCaducar).to.be.below(0); });",
+                  "pm.collectionVariables.set('idLote2', l.idLote);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 5,\n  \"fechaRecepcion\": \"2019-12-01\",\n  \"fechaCaducidad\": \"2020-01-01\",\n  \"cantidadActual\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote con número repetido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 ya existe L-001', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\",\n  \"numeroLote\": \"L-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote con actual mayor a la inicial (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 actual > inicial', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 5,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\",\n  \"cantidadActual\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote con consumo preferente después de caducidad (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 fechas al revés', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-01\",\n  \"fechaConsumoPref\": \"2030-02-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote sin cantidad inicial (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 cantidad obligatoria', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote en el inventario de la organización (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no es tuyo', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioOrg}},\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "crear lote en inventario inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": 999999,\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mis lotes (lo que caduca primero, primero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const mios = pm.response.json().filter(l => l.idInventario === Number(pm.collectionVariables.get('idInventarioPrueba')));",
+                  "pm.test('el caducado va antes que el vigente', () => { pm.expect(mios[0].idLote).to.eql(Number(pm.collectionVariables.get('idLote2'))); pm.expect(mios[1].idLote).to.eql(Number(pm.collectionVariables.get('idLote1'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "lotes del inventario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae 2 lotes', () => pm.expect(pm.response.json()).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}/lots",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}",
+                "lots"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el inventario suma sus lotes (10 + 2 = 12)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const i = pm.response.json();",
+                  "pm.test('cantidad 12 y 2 lotes', () => { pm.expect(Number(i.cantidadDisponible)).to.eql(12); pm.expect(i.totalLotes).to.eql(2); });",
+                  "pm.test('próxima caducidad = la del lote caducado', () => pm.expect(i.proximaCaducidad).to.eql('2020-01-01'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver lote por id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote1}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote1}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver lote siendo la organización (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no es tuyo', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote1}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver lote inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/999999",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "editar lote (quedan 4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cantidad actual 4 y conserva L-001', () => { const l = pm.response.json(); pm.expect(Number(l.cantidadActual)).to.eql(4); pm.expect(l.numeroLote).to.eql('L-001'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote1}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote1}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idInventario\": {{idInventarioPrueba}},\n  \"cantidadInicial\": 10,\n  \"fechaRecepcion\": \"2026-12-01\",\n  \"fechaCaducidad\": \"2030-01-15\",\n  \"fechaConsumoPref\": \"2030-01-10\",\n  \"numeroLote\": \"L-001\",\n  \"cantidadActual\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el inventario se recalcula (4 + 2 = 6)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cantidad 6', () => pm.expect(Number(pm.response.json().cantidadDisponible)).to.eql(6));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar inventario con lotes (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 tiene lotes (llave foránea)', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar lote siendo la organización (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 no es tuyo', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote2}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar el lote caducado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae el mensaje', () => pm.expect(pm.response.json().message).to.include('fue eliminado'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote2}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote2}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "el inventario se recalcula (queda 4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cantidad 4 y 1 lote', () => { pm.expect(Number(pm.response.json().cantidadDisponible)).to.eql(4); pm.expect(pm.response.json().totalLotes).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar el otro lote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/lots/{{idLote1}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "lots",
+                "{{idLote1}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "eliminar mi inventario (ya sin lotes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ver inventario eliminado (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 ya no existe', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioPrueba}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioPrueba}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "la organización elimina su inventario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/{{idInventarioOrg}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "{{idInventarioOrg}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOrgA}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "admin elimina el alimento A de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoInvA}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoInvA}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "admin elimina el alimento B de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/foods/{{idAlimentoInvB}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "foods",
+                "{{idAlimentoInvB}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mis inventarios sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{Url}}/inventories/mine",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "inventories",
+                "mine"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "response": []
@@ -4773,6 +8422,46 @@
     },
     {
       "key": "idBeneficiario",
+      "value": ""
+    },
+    {
+      "key": "idCategoriaPrueba",
+      "value": ""
+    },
+    {
+      "key": "idUnidadPrueba",
+      "value": ""
+    },
+    {
+      "key": "idAlimentoPrueba",
+      "value": ""
+    },
+    {
+      "key": "idDonacionAlimento",
+      "value": ""
+    },
+    {
+      "key": "idAlimentoInvA",
+      "value": ""
+    },
+    {
+      "key": "idAlimentoInvB",
+      "value": ""
+    },
+    {
+      "key": "idInventarioPrueba",
+      "value": ""
+    },
+    {
+      "key": "idInventarioOrg",
+      "value": ""
+    },
+    {
+      "key": "idLote1",
+      "value": ""
+    },
+    {
+      "key": "idLote2",
       "value": ""
     }
   ]
