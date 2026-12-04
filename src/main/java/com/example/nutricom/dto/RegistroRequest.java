@@ -3,6 +3,7 @@ package com.example.nutricom.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
 
 public record RegistroRequest(
         @NotBlank(message = "El campo name es obligatorio") String name,
@@ -10,5 +11,8 @@ public record RegistroRequest(
         @Email(message = "El email no es válido") String email,
         @NotBlank(message = "El campo password es obligatorio")
         @Size(min = 6, message = "El password debe tener al menos 6 caracteres") String password,
-        String role) {
+        String role,
+        @Valid CreateBeneficiaryRequest beneficiario,
+        @Valid CreateCommerceRequest comercio,
+        @Valid CreateOrganizationRequest organizacion) {
 }

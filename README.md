@@ -1,43 +1,71 @@
 
-# NutriComunidad
+# NutriComunidad — API
 
-Plataforma que conecta mercados, comercios, productores locales, organizaciones sociales y familias para aprovechar alimentos aptos para consumo y promover una alimentación saludable.
+**NutriComunidad** es una plataforma que conecta comercios, organizaciones sociales y familias para aprovechar alimentos que todavía son aptos para consumo y promover una alimentación saludable:
 
-Este repositorio contiene el **backend (API REST)** desarrollado con Spring Boot y Gradle. Usuarios, organizaciones, comercios y perfiles de beneficiarios se guardan en PostgreSQL; otros módulos aún usan estructuras de datos en memoria. La base configurada está alojada en Neon.
+- los **comercios** donan alimentos y llevan su inventario por lotes;
+- las **organizaciones** reclaman donaciones, atienden solicitudes de apoyo y registran entregas;
+- los **beneficiarios** piden apoyo, registran sus alergias y preferencias, y reciben recetas recomendadas para su familia;
+- el **administrador** valida organizaciones y mantiene los catálogos de alimentos y recetas.
+
+Este repositorio contiene el **backend (API REST)**, hecho con Spring Boot. Guarda sus datos en **PostgreSQL (Neon)** con `JdbcTemplate`, usa autenticación con **JWT y roles**, y está publicado en **Render** con Docker.
+
+## Enlaces
+
+| |                                                                                   |
+|---|-----------------------------------------------------------------------------------|
+| API publicada (Render) | https://nutricom-backend.onrender.com                                             |
+| Comprobar la API | https://nutricom-backend.onrender.com/api/health                                  |
+| Comprobar la base de datos | https://nutricom-backend.onrender.com/api/health/db                               |
+| Frontend (Vercel) | Carolina : https://proyecto-nutri-cominidad.vercel.app/    <br/> Jaime: https://nutricom-frontend.vercel.app/          | 
+| Repositorio del frontend | Carolina: https://github.com/linn-reyes/Proyecto_NutriCominidad     <br/> Jaime: https://github.com/JSMki/nutricom-frontend.git |
 
 ## Integrantes
 
-- Jaime Iván Sánchez Romero - sanchezrjaimei@gmail.com
-- Carolina Reyes Pitones - reypit16@gmail.comS
+- Jaime Iván Sánchez Romero — sanchezrjaimei@gmail.com
+- Carolina Reyes Pitones — reypit16@gmail.com
+
 ## Tecnologías
 
-- Java 17
-- Spring Boot 4.1.2
-- Gradle
-- PostgreSQL en Neon (comprobación de conexión)
-- Postman (para probar los endpoints)
+- Java 17 y Spring Boot 4.1.2 (Gradle)
+- PostgreSQL en Neon, con `JdbcTemplate`
+- JWT (`java-jwt`) y BCrypt para contraseñas
+- Docker y Render para el despliegue
+- Postman para probar los endpoints
+
+## Roles y qué puede hacer cada uno
+
+| Rol | Qué puede hacer |
+|---|---|
+| **admin** | Valida o rechaza organizaciones (en orden de llegada), administra usuarios y roles, alimentos, categorías y recetas, elimina comercios, consulta todos los beneficiarios, solicitudes, entregas y donaciones. |
+| **comercio** | Registra y edita **su** comercio; crea, edita y elimina **sus** donaciones; ve quién las reclamó y **acepta el siguiente reclamo** de la cola; administra **sus** inventarios y lotes. |
+| **organizacion** | Registra y edita **su** organización (queda pendiente hasta que el admin la valida); ya validada, **reclama donaciones** disponibles y **confirma** las que recibe; **atiende la siguiente solicitud** pendiente y gestiona sus entregas; registra beneficiarios sin cuenta; administra **sus** inventarios y lotes. |
+| **beneficiario** | Completa **su** perfil familiar, alergias y preferencias; crea, edita y elimina **sus** solicitudes de apoyo; consulta recetas y **recetas recomendadas** para su familia. |
+
+Todas las cuentas pueden consultar los catálogos (alimentos, categorías, unidades, recetas, comercios y organizaciones activas). Cuando un rol no tiene permiso, la API responde **403**.
+
 ## Requisitos
 
 - JDK 17
-- Una base de datos PostgreSQL en Neon y sus datos de conexión
-- Postman
+- Una base de datos PostgreSQL en Neon
+- Postman (opcional, para probar)
+
 ## Configuración
 
 1. Clona el repositorio.
-2. Copia `.env.example` a `.env`.
-3. En Neon, copia los datos de conexión de tu proyecto y configúralos en `.env`. Reemplaza los valores de ejemplo por los tuyos. La URL JDBC debe incluir `sslmode=require`:
-```properties
-DB_URL=jdbc:postgresql://<host-neon>/<base-de-datos>?sslmode=require
-DB_USER=<usuario-de-neon>
-DB_PASSWORD=<contraseña-de-neon>
-JWT_SECRET=escribe-una-clave-larga-de-al-menos-32-caracteres
-FRONTEND_URL=
-CORS_ORIGENES=http://localhost:*
-```
+2. Copia `.env.example` a `.env` y llena tus datos. El archivo `.env` **no se sube** a GitHub (está en `.gitignore`).
 
-`CORS_ORIGENES` indica qué sitios frontend pueden llamar a la API desde el navegador. Para desplegar el backend en Render, agrega esta variable en **Render → servicio backend → Environment** con el origen público de tu frontend, por ejemplo `https://mi-frontend.onrender.com` (sin ruta ni `/` al final). Puedes separar varios orígenes con comas. Si solo configuras el sitio publicado, `localhost` dejará de estar permitido en ese despliegue. `FRONTEND_URL` es una variable aparte y no configura CORS. El archivo `.env` está ignorado por Git; no subas credenciales reales al repositorio. No necesitas instalar PostgreSQL localmente si utilizas la instancia de Neon.
+| Variable | Para qué sirve | Ejemplo |
+|---|---|---|
+| `DB_URL` | URL JDBC de Neon (con `sslmode=require`) | `jdbc:postgresql://<host-neon>/neondb?sslmode=require` |
+| `DB_USER` | Usuario de Neon | `neondb_owner` |
+| `DB_PASSWORD` | Contraseña de Neon | — |
+| `JWT_SECRET` | Clave para firmar los tokens (mínimo 32 caracteres) | — |
+| `JWT_EXPIRACION_HORAS` | Horas que dura un token (opcional, 8 por defecto) | `8` |
+| `CORS_ORIGENES` | Orígenes que pueden llamar a la API, separados por comas. Nunca `*` | `https://<tu-frontend>.vercel.app,http://localhost:*` |
+| `PORT` | Puerto (opcional, 8080 por defecto) | `8080` |
 
-## Cómo ejecutar
+## Cómo correrlo
 
 En Windows:
 
@@ -51,337 +79,232 @@ En macOS/Linux:
 ./gradlew bootRun
 ```
 
-La API queda disponible en `http://localhost:8080`.
+La API queda en `http://localhost:8080`. Para comprobarla: `GET /api/health` responde `OK` y `GET /api/health/db` responde `Database OK` si la conexión con Neon funciona.
 
-## Probar con Postman
+## Base de datos
 
-Para cada endpoint:
+Los scripts SQL de la base están en la carpeta [`sql/`](sql). El esquema está en PostgreSQL y agrupa las tablas en:
 
-1. Crea una petición nueva y selecciona el método HTTP indicado.
-2. Usa `http://localhost:8080` como base de la URL. Por ejemplo: `http://localhost:8080/api/requests`.
-3. Para enviar un body, abre **Body → raw** y selecciona **JSON** en el selector de formato.
-4. Postman debe enviar el encabezado `Content-Type: application/json` (normalmente lo agrega al seleccionar JSON).
-5. Copia el ejemplo JSON indicado para ese endpoint. Las rutas `GET` y `DELETE`, así como `POST /api/requests/serve`, `POST /api/deliveries/{id}/complete` y `POST /api/organizaciones/validar`, no requieren body.
-6. Las rutas protegidas requieren el token del rol indicado; envíalo como `Authorization: Bearer <token>`.
+- **Cuentas:** `roles` y `usuarios`.
+- **Perfiles:** `beneficiarios`, `comercios` y `organizaciones`, cada uno ligado a su cuenta. Los beneficiarios también pueden ser registrados por una organización, sin cuenta.
+- **Catálogos:** `categorias`, `unidades_medida`, `alimentos`, `alergias` y `tipos_preferencia`.
+- **Donaciones:** `donaciones`, `detalle_donaciones` y `reclamos_donaciones`.
+- **Solicitudes:** `solicitudes`, `solicitud_alimentos` y `entregas`.
+- **Inventario:** `inventarios` (de un comercio o de una organización) y `lotes`.
+- **Recetas:** `recetas` y `receta_ingredientes`.
 
-### Colección de Postman
+## Despliegue en Render
 
-El repositorio incluye la colección lista para importar en `Postman/NutriCom.postman_collection.json` (formato v2.1), con una carpeta por módulo.
+1. El proyecto incluye `Dockerfile` y `.dockerignore`.
+2. En Render se crea un **Web Service** con Docker a partir de la rama `main`.
+3. En **Environment** se configuran `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` y `CORS_ORIGENES`, este último con la URL del frontend en Vercel.
+4. Al publicar, `/api/health` y `/api/health/db` deben responder en la dirección pública.
 
-1. En Postman, selecciona **Import** y elige el archivo de la colección.
-2. La colección usa la variable `Url`, que ya tiene el valor `http://localhost:8080/api`. Si tu API corre en otro puerto, cámbiala en la pestaña **Variables** de la colección.
-3. Ejecuta la aplicación y envía las peticiones de cada carpeta.
-### Comprobar la API y la conexión a Neon
+## Autenticación y errores
 
-| Método | Ruta | Respuesta esperada |
-|---|---|---|
-| `GET` | `/api/health` | `200 OK` |
-| `GET` | `/api/health/db` | `200` si la conexión a PostgreSQL en Neon funciona |
+- **Registro:** `POST /api/auth/registro` con `name`, `email`, `password` y `role` (`beneficiario`, `comercio` u `organizacion`; no se puede registrar `admin`). Opcionalmente puede incluir el perfil del rol (`beneficiario`, `comercio` u `organizacion`) para crear la cuenta y el perfil en una sola transacción.
+- **Inicio de sesión:** `POST /api/auth/login` con `email` y `password` (y `role` opcional). Regresa `{ "token": "...", "user": { ... } }`.
+- **Usuario del token:** `GET /api/auth/yo`.
+- Todas las rutas `/api/**` piden el header `Authorization: Bearer <token>`, menos login, registro y health.
+- Las contraseñas se guardan con **BCrypt** y nunca se regresan en una respuesta.
+- Todos los errores responden `{ "message": "..." }` con su código:
+
+| Código | Cuándo |
+|---|---|
+| `400` | Datos inválidos (validaciones de `@Valid` o reglas del servicio) |
+| `401` | Sin token, o con un token inválido o vencido |
+| `403` | El rol no tiene permiso, o el registro no es tuyo |
+| `404` | El registro no existe |
+| `409` | Conflicto con los datos: duplicados, estados que no permiten la acción o llaves foráneas |
+
+## Endpoints
+
+"Sesión" quiere decir cualquier cuenta con token. Las rutas `/mine` y `/mia` siempre toman el perfil del token, nunca del body.
+
+### Autenticación y salud
+
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| POST | `/api/auth/registro` | Público | Crea una cuenta (y opcionalmente su perfil); `201` |
+| POST | `/api/auth/login` | Público | Inicia sesión y regresa el token |
+| GET | `/api/auth/yo` | Sesión | Datos del usuario del token |
+| GET | `/api/health` | Público | Comprueba que la API responde |
+| GET | `/api/health/db` | Público | Comprueba la conexión con Neon |
 
 ### Usuarios — `/api/usuarios`
 
-| Método | Ruta | Body | Respuesta |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| `GET` | `/api/usuarios` | — | `200` con la lista |
-| `GET` | `/api/usuarios/{id}` | — | `200` con el usuario o `404` si no existe |
-| `POST` | `/api/usuarios` | JSON de creación | `201` con el usuario creado |
-| `PUT` | `/api/usuarios/{id}` | JSON con los datos actualizados | `200` con el usuario o `404` si no existe |
-| `DELETE` | `/api/usuarios/{id}` | — | `200` con mensaje o `404` si no existe |
-
-Estas rutas requieren un token de administrador. Los usuarios se leen y guardan en PostgreSQL; al crearlos se asigna `beneficiario` por defecto o se puede indicar `rol` (`beneficiario`, `comercio`, `organizacion` o `admin`). El rol debe existir y estar activo en `roles`. El correo se guarda en minúsculas y debe ser único. Si un usuario tiene registros relacionados, la base impide borrarlo y la API responde `409`.
-
-Ejemplo para `POST /api/usuarios`:
-
-```json
-{
-  "nombreUsuario": "maria",
-  "correo": "maria@example.com",
-  "password": "Prueba2026",
-  "telefono": "555-1234",
-  "estado": "activo",
-  "rol": "beneficiario"
-}
-```
-
-El backend cifra `password` con BCrypt; nunca envíes ni recibas el hash directamente. En la actualización `PUT` se envían los mismos campos y la contraseña nueva. Para registro público, usa `/api/auth/registro`, que limita los roles registrables y también cifra la contraseña.
+| GET | `/api/usuarios` | admin | Lista las cuentas |
+| GET | `/api/usuarios/{id}` | admin | Una cuenta |
+| POST | `/api/usuarios` | admin | Crea una cuenta (contraseña con BCrypt) |
+| PUT | `/api/usuarios/{id}` | admin | Edita una cuenta; `password` es opcional |
+| PATCH | `/api/usuarios/{id}/rol` | admin | Cambia el rol de una cuenta que aún no tiene perfil |
+| DELETE | `/api/usuarios/{id}` | admin | Elimina una cuenta; `409` si tiene registros relacionados |
 
 ### Organizaciones — `/api/organizaciones`
 
-El usuario es la cuenta común de autenticación (`usuarios`), y `roles` indica sus permisos. Organización es un perfil adicional en `organizaciones`, vinculado a esa cuenta con `id_usuario`; no es otra cuenta. `GET /api/organizaciones` pasa por `OrganizationService.listarActivas()` y `OrganizationRepository.listarPorEstado("activo")`, que ejecuta un `SELECT` en SQL. Para `/api/organizaciones/mia`, se toma el id del usuario desde el token y se busca su perfil por `id_usuario`. El flujo de usuarios es similar: controlador → `UserService` → `UsuarioRepository` → SQL de `usuarios` unido a `roles`.
-
-El perfil de comercio y el de beneficiario también se guardan en PostgreSQL. Las solicitudes y entregas se guardan en PostgreSQL y están vinculadas con el beneficiario y la organización correspondientes.
-
-| Método | Ruta | Body | Respuesta |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| `GET` | `/api/organizaciones` | — | `200` con las organizaciones activas |
-| `GET` | `/api/organizaciones/{id}` | — | `200` con la organización activa o `404` |
-| `POST` | `/api/organizaciones` | JSON de creación | `201`; la organización queda pendiente de validación |
-| `GET` | `/api/organizaciones/pendientes` | — | `200` con las organizaciones pendientes |
-| `POST` | `/api/organizaciones/validar` | — | `200` con la siguiente organización validada o `404` si no hay pendientes |
-
-Ejemplo para `POST /api/organizaciones`:
-
-```json
-{
-  "nombreOrg": "Comedor Comunitario",
-  "tipoOrg": "Comedor comunitario",
-  "responsable": "María López",
-  "telefonoOrg": "555-1234",
-  "correoOrg": "contacto@example.org",
-  "calleOrg": "Reforma",
-  "numeroOrg": "120",
-  "idColonia": 1,
-  "idUsuario": 2
-}
-```
-
-### Beneficiarios — `/api/beneficiarios`
-
-Un beneficiario puede tener una cuenta de usuario (`id_usuario`) o ser registrado sin cuenta por una organización (`id_organizacion`). El módulo consulta la vista `v_beneficiarios`, que combina los datos de cuenta con los datos del perfil. Todos los endpoints requieren autenticación; las rutas administrativas requieren el rol `admin`.
-
-| Método | Ruta | Acceso | Respuesta |
-|---|---|---|---|
-| `GET` | `/api/beneficiarios` | Admin | Lista todos los perfiles |
-| `GET` | `/api/beneficiarios/{id}` | Admin | Perfil o `404` |
-| `POST` | `/api/beneficiarios` | Beneficiario u organización | Crea perfil propio o registra a una persona; `201` |
-| `GET` | `/api/beneficiarios/mia` | Beneficiario | Perfil asociado a la cuenta del token |
-| `PUT` | `/api/beneficiarios/mia` | Beneficiario | Actualiza su perfil |
-| `GET` | `/api/beneficiarios/registrados` | Organización | Lista solo los registrados por esa organización |
-| `PUT` | `/api/beneficiarios/registrados/{id}` | Organización | Actualiza solo un perfil registrado por esa organización |
-| `PUT` | `/api/beneficiarios/{id}` | Admin | Actualiza un perfil |
-| `DELETE` | `/api/beneficiarios/{id}` | Admin | Elimina el perfil; responde `409` si tiene solicitudes relacionadas |
-| `GET` | `/api/beneficiarios/catalogos` | Cualquier usuario autenticado | Tipos de preferencia y alergias disponibles |
-| `GET`, `PUT` | `/api/beneficiarios/mia/preferencias` | Beneficiario | Consulta o reemplaza sus preferencias |
-| `GET`, `PUT` | `/api/beneficiarios/mia/alergias` | Beneficiario | Consulta o reemplaza sus alergias |
-| `GET`, `PUT` | `/api/beneficiarios/registrados/{id}/preferencias` | Organización propietaria | Consulta o reemplaza preferencias de su registrado |
-| `GET`, `PUT` | `/api/beneficiarios/registrados/{id}/alergias` | Organización propietaria | Consulta o reemplaza alergias de su registrado |
-| `GET`, `PUT` | `/api/beneficiarios/{id}/preferencias` | Admin | Consulta o reemplaza preferencias |
-| `GET`, `PUT` | `/api/beneficiarios/{id}/alergias` | Admin | Consulta o reemplaza alergias |
-
-El body usa `numeroIntegrantes` (obligatorio y mayor que cero), y puede incluir `idColonia`, `colonia`, `calle`, `numero` y `direccion`. Para que una organización registre a una persona sin cuenta también debe enviar `nombre`; `apellido`, `apellidoMaterno`, `telefono` y `correo` son opcionales. En la creación de perfil de una cuenta beneficiaria, el `id_usuario` se obtiene del token; al registrar personas, el `id_organizacion` también se obtiene del token. No se aceptan estos identificadores desde el body. Si se envía `idColonia`, debe existir en `colonias`.
-
-Ejemplo de registro por una organización:
-
-```json
-{
-  "nombre": "Laura",
-  "apellido": "Méndez",
-  "apellidoMaterno": "Ruiz",
-  "telefono": "555-1234",
-  "correo": "laura@example.com",
-  "numeroIntegrantes": 4,
-  "idColonia": 1,
-  "colonia": "Centro",
-  "calle": "Reforma",
-  "numero": "25",
-  "direccion": "Reforma 25, Centro"
-}
-```
-
-Las preferencias usan tipos existentes en `tipos_preferencia`; se envían con `idTipoPreferencia`, y opcionalmente `descripcion` y `observaciones`. Las alergias usan IDs existentes en `alergias`. Las peticiones `PUT` reemplazan la lista completa; enviar una lista vacía la limpia. Ejemplos:
-
-```json
-{
-  "preferencias": [
-    {
-      "idTipoPreferencia": 1,
-      "descripcion": "Evita alimentos muy condimentados",
-      "observaciones": "Preferencia familiar"
-    }
-  ]
-}
-```
-
-```json
-{
-  "alergias": [1, 3]
-}
-```
-
-### Solicitudes de apoyo — `/api/requests`
-
-El beneficiario crea solicitudes con su cuenta autenticada. El backend obtiene su `id_beneficiario` desde el perfil vinculado al usuario; no se acepta ese ID ni el ID de la organización en el body. Cada solicitud debe incluir alimentos existentes en `alimentos`; sus cantidades se guardan en `solicitud_alimentos`. Si no se especifica `numeroIntegrantes`, se usa el valor del perfil del beneficiario.
-
-| Método | Ruta | Acceso | Respuesta |
-|---|---|---|---|
-| `GET` | `/api/requests` | Admin u organización | Solicitudes pendientes sin asignar |
-| `GET` | `/api/requests/mine` | Beneficiario | Solicitudes propias |
-| `GET` | `/api/requests/served` | Admin u organización | Solicitudes asignadas; la organización ve solo las suyas |
-| `GET` | `/api/requests/{id}` | Admin, organización propietaria o beneficiario propietario | Solicitud con sus alimentos |
-| `POST` | `/api/requests` | Beneficiario | Crea una solicitud; `201` |
-| `POST` | `/api/requests/serve` | Organización activa | Asigna la solicitud pendiente más antigua y crea una entrega pendiente |
-| `PUT` | `/api/requests/{id}` | Admin o beneficiario propietario | Reemplaza datos y lista de alimentos; solo mientras esté pendiente |
-| `DELETE` | `/api/requests/{id}` | Admin o beneficiario propietario | Elimina la solicitud pendiente y sus alimentos |
-
-Ejemplo para `POST /api/requests` o `PUT /api/requests/{id}`:
-
-```json
-{
-  "fechaSolicitud": "2026-11-14",
-  "motivo": "Apoyo con despensa para una familia",
-  "numeroIntegrantes": 5,
-  "prioridad": "alta",
-  "alimentos": [
-    { "idAlimento": 1, "cantidad": 5 },
-    { "idAlimento": 2, "cantidad": 2 }
-  ]
-}
-```
-
-La fecha usa el formato `AAAA-MM-DD`; puede omitirse al crear. `motivo` y al menos un alimento son obligatorios. Los IDs de alimento deben existir y no pueden repetirse en la misma lista. Una solicitud asignada ya no puede modificarse ni eliminarse.
-
-### Entregas — `/api/deliveries`
-
-La organización no crea entregas manualmente: al ejecutar `POST /api/requests/serve`, el backend bloquea y asigna la solicitud pendiente más antigua en una transacción, y crea su entrega asociada. Así se evita que dos organizaciones asignen simultáneamente la misma solicitud. La organización autenticada solo puede ver y actualizar sus entregas; los administradores pueden consultar todas.
-
-| Método | Ruta | Acceso | Respuesta |
-|---|---|---|---|
-| `GET` | `/api/deliveries` | Admin | Todas las entregas |
-| `GET` | `/api/deliveries/mine` | Organización | Entregas de su organización |
-| `GET` | `/api/deliveries/{id}` | Admin u organización propietaria | Entrega con beneficiario y organización |
-| `PUT` | `/api/deliveries/{id}` | Admin u organización propietaria | Actualiza fecha, responsable u observaciones mientras está pendiente |
-| `POST` | `/api/deliveries/{id}/complete` | Admin u organización propietaria | Marca la entrega como `entregada` y la solicitud como `atendida` |
-
-Ejemplo para `PUT /api/deliveries/{id}`:
-
-```json
-{
-  "fechaEntrega": "2026-11-15",
-  "responsable": "María López",
-  "observaciones": "Entrega coordinada"
-}
-```
-
-### Donaciones — `/api/donations`
-
-| Método | Ruta | Body | Respuesta |
-|---|---|---|---|
-| `GET` | `/api/donations` | — | `200` con la lista |
-| `GET` | `/api/donations/{id}` | — | `200` con la donación o `404` |
-| `GET` | `/api/donations/organization/{idOrganizacion}` | — | `200` con donaciones de esa organización |
-| `POST` | `/api/donations` | JSON de creación | `201`; cantidad e IDs deben ser mayores que cero |
-| `PUT` | `/api/donations/{id}` | JSON con los datos actualizados | `200` con la donación, `400` por datos inválidos o `404` |
-| `DELETE` | `/api/donations/{id}` | — | `200` con mensaje o `404` si no existe |
-
-Ejemplo para `POST /api/donations` o `PUT /api/donations/{id}`:
-
-```json
-{
-  "fechaDonacion": "2026-11-14",
-  "cantidadTotal": 20,
-  "estado": "pendiente",
-  "observaciones": "Frutas y verduras en buen estado",
-  "idComercio": 1,
-  "idOrganizacion": 1
-}
-```
-
-La fecha debe usar el formato `AAAA-MM-DD`; puede omitirse al crear. `cantidadTotal`, `idComercio` e `idOrganizacion` deben ser mayores que cero.
+| GET | `/api/organizaciones` | Sesión | Organizaciones activas |
+| GET | `/api/organizaciones/{id}` | Sesión | Una organización |
+| GET | `/api/organizaciones/mia` | organizacion | Mi organización |
+| POST | `/api/organizaciones` | organizacion | Registra mi organización (queda `pendiente`); `201` |
+| PUT | `/api/organizaciones/mia` | organizacion | Edita mi organización |
+| GET | `/api/organizaciones/todas` | admin | Todas, en cualquier estado |
+| GET | `/api/organizaciones/pendientes` | admin | Pendientes, en orden de llegada |
+| POST | `/api/organizaciones/validar` | admin | Valida la siguiente pendiente de la **cola (FIFO)** |
+| PUT | `/api/organizaciones/{id}/estado` | admin | Activa o rechaza una pendiente (`{ "estado": "activo" }`) |
 
 ### Comercios — `/api/commerces`
 
-| Método | Ruta | Body | Respuesta |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| `GET` | `/api/commerces` | — | `200` con la lista |
-| `GET` | `/api/commerces/{id}` | — | `200` con el comercio o `404` |
-| `GET` | `/api/commerces/{id}/donations` | — | `200` con las donaciones del comercio o `404` si el comercio no existe |
-| `POST` | `/api/commerces` | JSON de creación | `201` con el comercio creado o `400` por datos inválidos |
-| `PUT` | `/api/commerces/{id}` | JSON con los datos actualizados | `200` con el comercio, `400` por datos inválidos o `404` |
-| `DELETE` | `/api/commerces/{id}` | — | `200` con mensaje o `404` si no existe |
+| GET | `/api/commerces` | Sesión | Lista de comercios |
+| GET | `/api/commerces/{id}` | Sesión | Un comercio |
+| GET | `/api/commerces/{id}/donations` | Sesión | Donaciones de un comercio |
+| GET | `/api/commerces/mine` | comercio | Mi comercio |
+| POST | `/api/commerces` | comercio | Registra mi comercio; `201` |
+| PUT | `/api/commerces/mine` | comercio | Edita mi comercio |
+| DELETE | `/api/commerces/{id}` | admin | Elimina un comercio; `409` si ya tiene donaciones |
 
-Ejemplo para `POST /api/commerces` o `PUT /api/commerces/{id}`:
+### Beneficiarios — `/api/beneficiarios`
 
-```json
-{
-  "nombreComercio": "Tienda Lupita",
-  "razonSocial": "Lupita S.A. de C.V.",
-  "tipoComercio": "Tienda de abarrotes",
-  "telefonoComercio": "2221112233",
-  "correoComercio": "lupita@correo.com",
-  "calleComercio": "Allende",
-  "numeroComercio": "9",
-  "idColonia": 1,
-  "idUsuario": 3
-}
-```
-
-`nombreComercio` y `tipoComercio` son obligatorios y `telefonoComercio` debe tener exactamente 10 dígitos.
-
-### Alimentos — `/api/foods`
-
-| Método | Ruta | Body | Respuesta |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| `GET` | `/api/foods` | — | `200` con la lista |
-| `GET` | `/api/foods/{id}` | — | `200` con el alimento o `404` |
-| `POST` | `/api/foods` | JSON de creación | `201`; `nombreAlimento` es obligatorio |
-| `PUT` | `/api/foods/{id}` | JSON con los datos actualizados | `200` con el alimento, `400` o `404` |
-| `DELETE` | `/api/foods/{id}` | — | `200` con mensaje o `404` si no existe |
+| GET | `/api/beneficiarios/catalogos` | Sesión | Catálogos de alergias y tipos de preferencia |
+| GET | `/api/beneficiarios/mia` | beneficiario | Mi perfil familiar |
+| POST | `/api/beneficiarios` | beneficiario, organizacion | El beneficiario crea su perfil, o la organización registra a alguien sin cuenta; `201` |
+| PUT | `/api/beneficiarios/mia` | beneficiario | Edita mi perfil |
+| GET / PUT | `/api/beneficiarios/mia/preferencias` | beneficiario | Consulta o reemplaza mis preferencias |
+| GET / PUT | `/api/beneficiarios/mia/alergias` | beneficiario | Consulta o reemplaza mis alergias |
+| GET | `/api/beneficiarios/registrados` | organizacion | Beneficiarios que registró mi organización |
+| PUT | `/api/beneficiarios/registrados/{id}` | organizacion | Edita un beneficiario registrado por mi organización |
+| GET / PUT | `/api/beneficiarios/registrados/{id}/preferencias` | organizacion | Preferencias de un beneficiario registrado |
+| GET / PUT | `/api/beneficiarios/registrados/{id}/alergias` | organizacion | Alergias de un beneficiario registrado |
+| GET | `/api/beneficiarios` | admin | Todos los beneficiarios |
+| GET / PUT / DELETE | `/api/beneficiarios/{id}` | admin | Consulta, edita o elimina un beneficiario |
+| GET / PUT | `/api/beneficiarios/{id}/preferencias` | admin | Preferencias de un beneficiario |
+| GET / PUT | `/api/beneficiarios/{id}/alergias` | admin | Alergias de un beneficiario |
 
-Ejemplo para `POST /api/foods` o `PUT /api/foods/{id}`:
+### Alimentos, categorías y unidades
 
-```json
-{
-  "nombreAlimento": "Arroz",
-  "descripcion": "Cereal en grano",
-  "unidadMedida": "kg",
-  "caloriasPorPorcion": 205,
-  "proteinas": 4.3,
-  "carbohidratos": 45,
-  "grasas": 0.4,
-  "estado": "activo"
-}
-```
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/api/foods` | Sesión | Lista de alimentos; filtros `?estado=activo` y `?idCategoria=3` |
+| GET | `/api/foods/{id}` | Sesión | Un alimento, con su categoría y unidad |
+| POST | `/api/foods` | admin | Crea un alimento; `201` |
+| PUT | `/api/foods/{id}` | admin | Edita un alimento |
+| DELETE | `/api/foods/{id}` | admin | Elimina un alimento; `409` si ya se usa (mejor marcarlo `inactivo`) |
+| GET | `/api/categories` | Sesión | Categorías con su total de alimentos |
+| GET | `/api/categories/{id}` | Sesión | Una categoría |
+| POST | `/api/categories` | admin | Crea una categoría; `409` si el nombre ya existe |
+| PUT | `/api/categories/{id}` | admin | Edita una categoría |
+| DELETE | `/api/categories/{id}` | admin | Elimina una categoría; `409` si tiene alimentos |
+| GET | `/api/units` | Sesión | Unidades de medida (solo lectura) |
 
-## Flujo de prueba sugerido
+### Donaciones — `/api/donations`
 
-**Solicitudes y entregas**
+Una donación pasa por **disponible → asignada → entregada**.
 
-1. Inicia sesión con un usuario de rol `beneficiario` que tenga perfil y guarda su token en Postman.
-2. Crea una solicitud con `POST /api/requests`, incluyendo IDs de alimentos existentes; revisa las solicitudes con `GET /api/requests/mine`.
-3. Inicia sesión con una organización activa y guarda su token.
-4. Consulta las solicitudes pendientes con `GET /api/requests` y ejecuta `POST /api/requests/serve`. La solicitud queda asignada a esa organización y se crea automáticamente una entrega pendiente.
-5. Consulta `GET /api/deliveries/mine`, agrega responsable/fecha con `PUT /api/deliveries/{id}` y confirma la entrega con `POST /api/deliveries/{id}/complete`.
-6. El beneficiario puede verificar el estado actualizado en `GET /api/requests/mine`.
-   **Organizaciones (cola de validación)**
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/api/donations` | admin, comercio, organizacion | Lista; `?estado=disponible` para las que se pueden reclamar |
+| GET | `/api/donations/{id}` | admin, comercio, organizacion | Una donación |
+| GET | `/api/donations/{id}/details` | admin, comercio, organizacion | Alimentos y cantidades de la donación |
+| GET | `/api/donations/mine` | comercio | Mis donaciones |
+| POST | `/api/donations` | comercio | Crea una donación con sus alimentos (en una transacción); `201` |
+| PUT | `/api/donations/{id}` | comercio (la suya) | Edita mientras esté disponible |
+| DELETE | `/api/donations/{id}` | comercio (la suya) | Elimina mientras esté disponible |
+| GET | `/api/donations/{id}/claims` | comercio (la suya) | Reclamos en orden de llegada |
+| POST | `/api/donations/{id}/claims/accept-next` | comercio (la suya) | Asigna la donación a la **primera organización que la reclamó (cola FIFO)** |
+| POST | `/api/donations/{id}/claims` | organizacion (activa) | Reclama una donación disponible; `201` |
+| GET | `/api/donations/claims/mine` | organizacion | Mis reclamos |
+| GET | `/api/donations/received` | organizacion | Donaciones asignadas a mi organización |
+| PUT | `/api/donations/{id}/receive` | organizacion (la asignada) | Confirma la recepción (queda `entregada`) |
 
-1. Ejecuta `GET /api/organizaciones/pendientes` para ver las solicitudes de registro pendientes.
-2. Ejecuta `POST /api/organizaciones/validar` sin body para validar la primera.
-3. Ejecuta `GET /api/organizaciones` para consultar las organizaciones activas.
-   **Comercios y donaciones (módulos relacionados)**
+### Solicitudes de apoyo y entregas
 
-1. Ejecuta `GET /api/commerces` para ver los tres comercios de ejemplo.
-2. Ejecuta `GET /api/commerces/1/donations` para ver las donaciones del Mercado Hidalgo.
-3. Registra una donación con `POST /api/donations` usando `"idComercio": 1`.
-4. Vuelve a ejecutar `GET /api/commerces/1/donations`: la nueva donación aparece en la lista.
-   **Datos en memoria**
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/api/requests` | admin, organizacion | Solicitudes pendientes |
+| GET | `/api/requests/served` | admin, organizacion | Solicitudes asignadas (la organización ve las suyas) |
+| GET | `/api/requests/mine` | beneficiario | Mis solicitudes |
+| GET | `/api/requests/{id}` | admin, organizacion, beneficiario (dueños) | Una solicitud con sus alimentos |
+| POST | `/api/requests` | beneficiario | Crea una solicitud con sus alimentos; `201` |
+| PUT | `/api/requests/{id}` | admin, beneficiario (dueño) | Edita mientras esté pendiente |
+| DELETE | `/api/requests/{id}` | admin, beneficiario (dueño) | Elimina mientras esté pendiente |
+| POST | `/api/requests/serve` | organizacion (activa) | Atiende la **solicitud pendiente más antigua** y crea su entrega |
+| GET | `/api/deliveries` | admin | Todas las entregas |
+| GET | `/api/deliveries/mine` | organizacion | Entregas de mi organización |
+| GET | `/api/deliveries/{id}` | admin, organizacion (dueña) | Una entrega |
+| PUT | `/api/deliveries/{id}` | admin, organizacion (dueña) | Edita fecha, responsable u observaciones mientras esté pendiente |
+| POST | `/api/deliveries/{id}/complete` | admin, organizacion (dueña) | Marca la entrega como `entregada` y la solicitud como `atendida` |
 
-   Los módulos que todavía usan estructuras en memoria cargan registros de ejemplo al iniciar. Sus datos creados, modificados o eliminados no se conservan al reiniciar la aplicación. Usuarios, organizaciones, comercios, beneficiarios, solicitudes, alimentos solicitados y entregas se guardan en PostgreSQL y sí persisten.
+### Inventarios y lotes
+
+El dueño (comercio u organización) sale del token. La **cantidad disponible** de un inventario es la suma de sus lotes y se recalcula sola. Los lotes salen **en orden de caducidad**, con un aviso calculado (Caducado, Caduca pronto, Pasó consumo preferente o Vigente).
+
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/api/inventories/mine` | comercio, organizacion | Mis inventarios |
+| GET | `/api/inventories/{id}` | dueño | Un inventario |
+| GET | `/api/inventories/{id}/lots` | dueño | Lotes de un inventario |
+| POST | `/api/inventories` | comercio, organizacion | Crea un inventario de un alimento; `409` si ya existe |
+| PUT | `/api/inventories/{id}` | dueño | Cambia el alimento o el estado |
+| DELETE | `/api/inventories/{id}` | dueño | Elimina; `409` si todavía tiene lotes |
+| GET | `/api/lots/mine` | comercio, organizacion | Todos mis lotes, en orden de caducidad |
+| GET | `/api/lots/{id}` | dueño | Un lote |
+| POST | `/api/lots` | dueño del inventario | Registra un lote (el número `L-001` se genera solo); `201` |
+| PUT | `/api/lots/{id}` | dueño | Edita un lote |
+| DELETE | `/api/lots/{id}` | dueño | Elimina; `409` si ya está en una donación |
+
+### Recetas — `/api/recipes`
+
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/api/recipes` | Sesión | Recetas con su costo por porción |
+| GET | `/api/recipes/{id}` | Sesión | Una receta |
+| GET | `/api/recipes/{id}/ingredients` | Sesión | Ingredientes (cantidad o "al gusto", con su unidad) |
+| GET | `/api/recipes/recommended` | beneficiario | Recetas ordenadas por lo que le costarían a **mi familia**; `?presupuesto=150` para ver solo las que alcanzan |
+| POST | `/api/recipes` | admin | Crea una receta con sus ingredientes (en una transacción); `201` |
+| PUT | `/api/recipes/{id}` | admin | Edita una receta y reemplaza sus ingredientes |
+| DELETE | `/api/recipes/{id}` | admin | Elimina una receta y sus ingredientes |
 
 ## Estructuras de datos
 
-Las estructuras se encuentran en `src/main/java/com/example/nutricom/structures/`. Los servicios exponen sus datos como listas de Java para responder en JSON.
+Están en `src/main/java/com/example/nutricom/structures/` (`Node`, `SinglyLinkedList` y `Queue`). Los datos se guardan en PostgreSQL; las estructuras se usan para procesar en orden lo que viene de la base:
 
-| Estructura | Uso |
+| Estructura | Dónde se usa |
 |---|---|
-| `SinglyLinkedList` | Donaciones, comercios y alimentos de los módulos que aún usan memoria |
-| `Queue` | Organizaciones que esperan validación |
+| `Queue` (FIFO) | Validar organizaciones pendientes en orden de llegada (`OrganizationService`) y asignar cada donación a la primera organización que la reclamó (`DonationService`) |
+
+## Probar con Postman
+
+La colección está en `Postman/NutriCom.postman_collection.json`, con una carpeta por módulo y pruebas automáticas de cada código de respuesta.
+
+1. En Postman, **Import** → elige el archivo de la colección.
+2. Las variables `Url` y `baseUrl` apuntan a Render. Para probar en tu computadora, cámbialas a `http://localhost:8080/api` y `http://localhost:8080`.
+3. Corre cada carpeta completa con el **Runner** (clic derecho → *Run folder*). Las primeras peticiones de cada carpeta inician sesión, guardan los tokens y preparan sus propios datos de prueba; la mayoría los borra al final, así que se pueden correr varias veces.
+
+Los usuarios de prueba de cada rol se entregan en el comentario de Brightspace.
 
 ## Estructura del proyecto
 
 ```text
 src/main/java/com/example/nutricom/
-├── controllers/   # endpoints REST
-├── services/      # lógica de negocio
-├── repositories/  # consultas SQL para usuarios, organizaciones, beneficiarios, solicitudes y entregas
-├── models/        # modelos del sistema
-├── dto/           # datos recibidos en los bodies JSON
+├── controllers/   # reciben la petición y regresan la respuesta
+├── services/      # reglas de negocio y validaciones (404, 403, 409...)
+├── repositories/  # consultas SQL con JdbcTemplate (valores siempre con ?)
+├── models/        # records que representan las filas de la base
+├── dto/           # lo que entra (con @Valid) y lo que sale
+├── security/      # AuthInterceptor, @RequiereRol, roles y CORS
+├── errors/        # ManejadorErrores: todos los errores como { "message" }
 └── structures/    # Node, SinglyLinkedList y Queue
 ```
 
-La colección de Postman está en `Postman/NutriCom.postman_collection.json`.
-
 ## Convenciones de trabajo
 
-- Ramas: `main`, `develop` y ramas de trabajo `feature/...`, `fix/...` o `docs/...`.
-- Commits con el formato `tipo: descripción`, por ejemplo: `feat: agrega módulo de solicitudes`.
-- Cada cambio se integra mediante un Pull Request aprobado por otro integrante del equipo.
+- **Ramas:** `main` (la versión publicada, de donde despliega Render), `develop` (donde se integra el trabajo) y ramas de trabajo `feature/...`, `fix/...` o `docs/...` que salen de `develop` y regresan por pull request.
+- **Commits:** formato `tipo: descripción`, por ejemplo `feat: agrega login con JWT` o `fix: responde 404 cuando no existe el reporte`.
+- **Pull requests:** título con la misma convención, descripción de lo que se hizo y al menos un label (`feature`, `fix` o `docs`). Cada uno lo aprueba otro integrante antes del merge.

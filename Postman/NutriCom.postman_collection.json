@@ -10,7 +10,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "registro",
+          "name": "registro simple (sin perfil)",
           "request": {
             "method": "POST",
             "header": [
@@ -22,6 +22,105 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Ana Torres\",\n  \"email\": \"ana@correo.com\",\n  \"password\": \"123456\",\n  \"role\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "registro completo de beneficiario (cuenta y perfil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Torres\",\n  \"email\": \"ana.nueva@example.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"beneficiario\",\n  \"beneficiario\": {\n    \"numeroIntegrantes\": 4,\n    \"colonia\": \"Centro\",\n    \"calle\": \"Reforma\",\n    \"numero\": \"25\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "registro completo de comercio (cuenta y perfil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Comercio Demo\",\n  \"email\": \"comercio.nuevo@example.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"comercio\",\n  \"comercio\": {\n    \"nombreComercial\": \"Abarrotes Demo\",\n    \"tipoComercio\": \"Abarrotes\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "registro completo de organización (cuenta y perfil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Organización Demo\",\n  \"email\": \"organizacion.nueva@example.com\",\n  \"password\": \"Prueba2026\",\n  \"role\": \"organizacion\",\n  \"organizacion\": {\n    \"nombreOrganizacion\": \"Comedor Demo\",\n    \"tipoOrganizacion\": \"Comedor comunitario\",\n    \"responsable\": \"Ana Torres\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -198,7 +297,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"contrasenaHash\": \"hash-de-prueba\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\"\r\n}",
+              "raw": "{\r\n  \"nombreUsuario\": \"maria\",\r\n  \"correo\": \"maria@example.com\",\r\n  \"password\": \"Prueba2026\",\r\n  \"telefono\": \"555-1234\",\r\n  \"estado\": \"activo\",\r\n  \"rol\": \"beneficiario\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -214,6 +313,115 @@
                 "usuarios"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "asignar rol a cuenta sin perfil (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}/rol",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}",
+                "rol"
+              ]
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenAdmin}}",
+                "type": "string"
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario (conservar contraseña)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"maria\",\n  \"correo\": \"maria@example.com\",\n  \"telefono\": \"555-9876\",\n  \"estado\": \"activo\",\n  \"rol\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Requiere token de administrador. Envía los datos completos de la cuenta. Password se puede omitir o enviar como cadena vacía para conservar la contraseña; si se incluye una contraseña nueva, debe tener entre 6 y 72 caracteres. No envíes contrasenaHash."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario (cambiar contraseña)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"maria\",\n  \"correo\": \"maria@example.com\",\n  \"password\": \"NuevaClave2026\",\n  \"telefono\": \"555-9876\",\n  \"estado\": \"activo\",\n  \"rol\": \"beneficiario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{Url}}/usuarios/{{idUsuario}}",
+              "host": [
+                "{{Url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Requiere token de administrador. Cambia la contraseña usando un valor de 6 a 72 caracteres; el backend guarda únicamente su hash."
           },
           "response": []
         },
@@ -10233,6 +10441,10 @@
     },
     {
       "key": "tokenBeneficiario",
+      "value": ""
+    },
+    {
+      "key": "idUsuario",
       "value": ""
     },
     {
